@@ -1,0 +1,518 @@
+<html><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="Content-Script-type" content="text/javascript"><meta name="viewport" content="width=device-width"><link href="b.css" rel="stylesheet" type="text/css"><script type="text/javascript" src="a.js"></script><style type="text/css"><!--
+#type{border:inset 2px #aaa;clear:both;line-height:190%;text-align:center;border-radius:5px;display:none;background-color:#f0f0f0;font-size:150%;width:80%}
+.type a{margin:0 1px;FONT-WEiGHT:BOLD;border-right:solid 1px #cde;border-bottom:solid 1px #ccd;line-height:150%;padding:0px 11px 0px;_height:70%;text-shadow:0 1px 1px #fff,1px 0 1px #ccc;border-radius:9px;
+background:-webkit-gradient(linear, left top, left bottom, from(#eff), to(#dee0e2));
+background:-moz-linear-gradient(top,#fff,#dee0e2);
+filter:progid:DXImageTransform.Microsoft.gradient(startColorstr=#FFFFFFFF, endColorstr=#ffdee0e2);
+-ms-filter:"progid:DXImageTransform.Microosoft.gradient(startColorstr=#fff, endColorstr=#dee0e2)"}
+.title{font-weight:bold;color:#007;width:350px;background-color: transparent}
+#menu{clear:both;line-height:230%}
+#set{border:inset 2px #aaa;margin-left:1em;border-radius:15px;width:330px;text-align:left;clear:both;background-color:#f0f0f0;display:none}
+input[type="checkbox"] {
+    border: 1px solid #aaaaaa;vertical-align: -8px;
+    -webkit-appearance: none;  position: relative;margin-right: 5px;
+    -webkit-border-radius: 3px;  border-radius: 3px;
+    -webkit-box-sizing: border-box;  width: 26px;height: 26px;
+    /*Other Browser*/  background: #e2e2e2;
+    /*For Old WebKit*/  background: -webkit-gradient(linear,left top,left bottom,color-stop(0.00, #ffffff),color-stop(1.00, #e2e2e2));
+    /*For Modern Browser*/
+    background: linear-gradient(to bottom,#ffffff 0%,#e2e2e2 100%);}
+input[type="checkbox"]:checked {
+    /*Other Browser*/  background: #99cc00;
+    /*For Old WebKit*/  background: -webkit-gradient(linear, left top, left bottom,color-stop(0.00, #99cc00),color-stop(1.00, #87b400));
+    /*For Modern Browser*/
+    background: linear-gradient(to bottom,#99cc00 0%,#87b400 100%);border: 1px solid #336600;}
+input[type="checkbox"]:checked:before {position: absolute;left: 1px;top: 16px;display: block;
+    -webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, .5);  content: "";width: 10px;height: 4px;background: #ffffff;
+    -webkit-transform: rotate(45deg);  -webkit-transform-origin: right center;}
+input[type="checkbox"]:checked:after {
+    display: block;position: absolute;left: 9px;    top: 16px;content: "";
+    -webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, .5);  width: 16px;height: 4px;background: #ffffff;
+    -webkit-transform: rotate(-53deg);  -webkit-transform-origin: left center;}
+#savetag,#loadtag {margin-left:0.5em;font-weight:900;color:white;border-radius:9px;font-size:0.8em;color:white;padding:0 0.5em;text-shadow:1px 1px 0px #00d,-1px -1px 0px #55f;background:-webkit-gradient(linear, left top, left bottom, from(#78f), to(03a));background:-moz-linear-gradient(top,#78f,#03a);}
+#youtube {font-weight:900;color:white;border-radius:9px;font-size:0.7em;color:white;padding:0 0.5em;
+text-shadow:1px 1px 0px #d00,-1px -1px 0px #555;background:-webkit-gradient(linear, left top, left bottom, from(#f53d37), to(#b31217));background:-moz-linear-gradient(top,#f53d37,#b31217);}
+@font-face{font-family:'webFont';src:url('cour.ttf') format('truetype');}
+
+.accordion input {
+	display: none;
+}
+.accordion label {
+	position: relative;
+	text-align:left;
+	display: block;
+	padding: 10px;
+	border-bottom: 1px solid #ddd;
+	cursor: pointer;
+}
+.accordion label::after {
+	position: absolute;
+	top: 50%;
+	right: 10px;
+	display: block;
+	content: '';
+	width: 8px;
+	height: 8px;
+	margin-top: -7px;
+	border-top: 1px solid #888;
+	border-right: 1px solid #888;
+	-webkit-transform: rotate(135deg);
+	transform: rotate(135deg);
+}
+.accordion div {
+	position: relative;
+	height: 0;
+	overflow: hidden;
+	box-shadow: 0 1px 7px 0 rgba(0,0,0,0.1) inset;
+	transition: height .2s ease-in-out;
+}
+.accordion input:checked + label::after {
+	margin-top: -3px;
+	-webkit-transform: rotate(-45deg);
+	transform: rotate(-45deg);
+}
+.accordion input:checked ~ div {
+	height: 340px;
+	border-bottom: 1px solid #ccc;
+}
+.wing{font-family:wingFont;font-weight:bold}
+--></style>
+<div id="container"><div id="ma"><form name="js"><a href="JavaScript:up()">Sharp</a>&times;<input type="text" name="sharp" readonly><a href="JavaScript:down()">Flat</a>&times;<input type="text" name="flat" readonly>&nbsp;<a href="JavaScript:Eflat()"><span style="font-size:90%;">in</span>Eb</a>&nbsp;<a href="JavaScript:Bflat()"><span style="font-size:90%;">in</span>Bb</a>&nbsp; | <a href="JavaScript:reset()">Reset</a>
+<textarea id="tx" class="tx" onkeydown="txtchange()" cols="50" rows="16" style="font-family:monospace" placeholder="Type chords..."></textarea>
+<div id="set0">
+<div style="line-height: 160%;float: left;font-size: 90%;font-weight: 900;">
+<a href="JavaScript:edit()">&nbsp;EDIT</a>
+</div>
+<div style="line-height:90%;font-size:1.2em;margin-left:3.5em">
+<a href="JavaScript:addLine()"><img src="tri.png" style="transform:rotate(180deg);-webkit-transform: rotate(180deg)"></a>
+<a href="JavaScript:removeLine()"><img src="tri.png"></a>&nbsp;
+<span style="font-size: 120%;font-weight: 900;">
+<a href="JavaScript:largeFont()">&#x2B;</a>
+<a href="JavaScript:smallFont()">&minus;</a></span>&nbsp;
+<a onclick="undo()"><img src="undo0.png" id="undo0"><img src="undo.png" style="display: none;" id="undo1"></a>&nbsp;
+<a onclick="setting()" href="#set"><img src="gear.png"></a>&nbsp;
+<a href="JavaScript:full()"><img src="full.png"></a>
+</div></div>
+<div id="set">
+<div style="text-align:center;font-size:1.2em;font-weight:bold"><img src="gear.png"> SETTING</div>
+<table style="font-size: 1.1em;border: none;padding: 1em;"><tr>
+<td>Line</td><td>&nbsp;<a href="JavaScript:removeLine()"><img src="tri.png"></a>&nbsp;&nbsp;&nbsp;<a href="JavaScript:addLine()"><img src="tri.png" style="transform:rotate(180deg);-webkit-transform: rotate(180deg)"></a></td></tr>
+<tr><td>Width</td><td>&nbsp;<a href="JavaScript:removeCols()"><img src="tri.png" style="transform:rotate(270deg);-webkit-transform: rotate(270deg)"></a>&nbsp;&nbsp;&nbsp;<a href="JavaScript:addCols()"><img src="tri.png" style="transform:rotate(90deg);-webkit-transform: rotate(90deg)"></a></td></tr>
+<tr><td style="font-size:90%">Font size&nbsp;</td><td><span style="font-size:120%;font-weight:900">&nbsp;<a href="JavaScript:smallFont()">&minus;</a>&nbsp;&nbsp;<a href="JavaScript:largeFont()">&#x2B;</a></span></td></tr>
+<tr><td style="font-weight: bold;">&nbsp;&nbsp;Bold</td><td>&nbsp;&nbsp;<input type="checkbox" id="bold" onchange="Bold()"></td></tr>
+<tr><td style="font-weight:bold;font-family:serif">&nbsp;&nbsp;SERIF</td><td>&nbsp;&nbsp;<input type="checkbox" id="ser" onchange="serif()"></td></tr>
+<tr><td style="border-radius:5px;text-align: center;background-color:black;color:white">Invert</td><td>&nbsp;&nbsp;<input type="checkbox" id="bw" onchange="BW()"></td></tr>
+</table>
+<div style="line-height: 180%;color:#028;text-align:center;padding:0.5em 0;font-weight:bold;"><a onclick="defaultSet()">RESET</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<a onclick="saveSet()">SAVE</a><br>
+<a onclick="closeSet()">CLOSE</a></div></div>
+<div id="type"><div class="type"><a href="#" onTouchStart="Ty('A');">A</a><a href="#" onTouchStart="Ty('B')">B</a><a href="#" onTouchStart="Ty('C')">C</a><a href="#" onTouchStart="Ty('D')">D</a><a href="#" onTouchStart="Ty('E')">E</a><a href="#" onTouchStart="Ty('F')">F</a><a href="#" onTouchStart="Ty('G')">G</a><br>
+<a href="#" onTouchStart="Ty('#')">#</a><a href="#" onTouchStart="Ty('b')">b</a><a href="#" onTouchStart="Ty('m')">m</a><a href="#" onTouchStart="Ty('M')">M</a><a href="#" onTouchStart="Ty('7')">7</a><a href="#" onTouchStart="Ty('o')">o</a><a href="#" onTouchStart="Ty('h')">h</a><br>
+<a href="#" onTouchStart="Ty('+')">+</a><a href="#" onTouchStart="Ty('s')">s</a><a href="#" onTouchStart="Ty('/')">/</a><a href="#" onTouchStart="Ty('1')">1</a><a href="#" onTouchStart="Ty('3')">3</a><a href="#" onTouchStart="Ty('6')">6</a><a href="#" onTouchStart="Ty('9')">9</a><br>
+<a href="#" onTouchStart="Ty(' ')" style="padding:10px 2px;font-size: 70%">Space</a><a href="#" onTouchStart="Ty('|')">&#x7C;</a><a href="#" onTouchStart="Ty('[')">&nbsp;[&nbsp;</a><a href="#" onTouchStart="Ty(']')">&nbsp;]&nbsp;</a><a href="#" onTouchStart="Ty(':')">:</a><a href="#" onTouchStart="Ty('\n')" style="font-size:110%;">&nbsp;&crarr;&nbsp;</a><br>
+<a href="#" onTouchStart="larr()">&larr;</a>
+<a href="#" onTouchStart="bs()" style="font-size:70%;">&lt;BS&nbsp;</a>
+<a href="#" onTouchStart="del()" style="font-size:70%;">&nbsp;Del&gt;</a>
+<a href="#" onTouchStart="rarr()">&rarr;</a><br>
+<span style="line-height:130%;font-size:70%"><a href="JavaScript:selectall(tx)">Select all</a>&nbsp;
+<a href="JavaScript:undo()" id="undo" style="color:white;">undo</a>&nbsp;
+<a href="JavaScript:clean()">clear</a></span></div>
+<div style="padding-top:30px;font-weight:bold;font-size:70%;line-height:150%">
+<div style="float:left"><a href="JavaScript:readOnly(tx);DispIn('on',true);DispIn('off',false)" id="off">&nbsp;Soft keys off&nbsp;</a>
+<a href="JavaScript:read(tx);DispIn('off',true);DispIn('on',false)" id="on" style="display:none;color:#b30;line-height:110%">&nbsp;Soft keys on&nbsp;</a><br>
+<a href="JavaScript:view();DispIn('view2',true);DispIn('view',false)" id="view">&nbsp;Disable zoom&nbsp;</a>
+<a href="JavaScript:view2();DispIn('view',true);DispIn('view2',false)" id="view2" style="display:none;color:#b30">&nbsp;Enable zoom&nbsp;</a>
+</div>
+<div style="text-align:right"><br>
+<a href="JavaScript:closeEdit()" style="color:#b30">CLOSE&nbsp;</a>
+</div></div>
+</div>
+
+<div id="menu" style="margin-top: 10px;">
+<a href="#bottom" onClick="foot()" style="color:#888;font-size:130%;font-weight:bold;">&#x2261;</a>
+<a id="savetag" href="#set0" onClick="Disp('menu',false);Disp('save',true);Disp('load',false);window.scroll(0,450);openSave()" class="edi">Save</a>
+<a id="loadtag" href="#load" onClick="Disp('menu',false);Disp('save',false);Disp('load',true);window.scroll(0,450);openLoad()" class="edi">Load</a>&nbsp;
+<a href="#" id="youtube" onclick="Youtube()" onTouchStart="touchStart()">Seach YouTube</a>
+<a href="#" onclick="Disp('foot',false);mail()"><img src="mail.gif" style="width:24px;height:15px;"></a></div></form></div>
+
+<div class="list"><div id="save" style="display:none;">
+<a href="JavaScript:save1();close()">Save #1 <input type="label" id="tia" value="" class="title"></a>
+<a href="JavaScript:save2();close()">Save #2 <input type="label" id="tib" value="" class="title"></a>
+<a href="JavaScript:save3();close()">Save #3 <input type="label" id="tic" value="" class="title"></a>
+<a href="JavaScript:save4();close()">Save #4 <input type="label" id="tid" value="" class="title"></a>
+<a href="JavaScript:save5();close()">Save #5 <input type="label" id="tie" value="" class="title"></a>
+<a href="JavaScript:save6();close()">Save #6 <input type="label" id="tif" value="" class="title"></a>
+<a href="JavaScript:save7();close()">Save #7 <input type="label" id="tig" value="" class="title"></a>
+<a href="JavaScript:save8();close()">Save #8 <input type="label" id="tih" value="" class="title"></a>
+<a href="JavaScript:save9();close()">Save #9 <input type="label" id="tii" value="" class="title"></a>
+<a href="JavaScript:save10();close()">Save #10 <input type="label" id="tij" value="" class="title"></a>
+<a href="JavaScript:save11();close()">Save #11 <input type="label" id="tik" value="" class="title"></a>
+<a href="JavaScript:save12();close()">Save #12 <input type="label" id="til" value="" class="title"></a>
+<a href="JavaScript:close()">&nbsp;&nbsp; CANCEL</a></div>
+<div id="load" style="display:none;">
+<a href="JavaScript:load1();close()">Load #1 <input type="label" id="ti1" value="" class="title"></a>
+<a href="JavaScript:load2();close()">Load #2 <input type="label" id="ti2" value="" class="title"></a>
+<a href="JavaScript:load3();close()">Load #3 <input type="label" id="ti3" value="" class="title"></a>
+<a href="JavaScript:load4();close()">Load #4 <input type="label" id="ti4" value="" class="title"></a>
+<a href="JavaScript:load5();close()">Load #5 <input type="label" id="ti5" value="" class="title"></a>
+<a href="JavaScript:load6();close()">Load #6 <input type="label" id="ti6" value="" class="title"></a>
+<a href="JavaScript:load7();close()">Load #7 <input type="label" id="ti7" value="" class="title"></a>
+<a href="JavaScript:load8();close()">Load #8 <input type="label" id="ti8" value="" class="title"></a>
+<a href="JavaScript:load9();close()">Load #9 <input type="label" id="ti9" value="" class="title"></a>
+<a href="JavaScript:load10();close()">Load #10 <input type="label" id="ti10" value="" class="title"></a>
+<a href="JavaScript:load11();close()">Load #11 <input type="label" id="ti11" value="" class="title"></a>
+<a href="JavaScript:load12();close()">Load #12 <input type="label" id="ti12" value="" class="title"></a>
+<a href="JavaScript:close()">&nbsp;&nbsp; CANCEL</a></div>
+</div>
+<DIV class="fix">
+&nbsp;<a href="index.html">&nbsp;BACK TO INDEX</a>&nbsp;</DIV>
+
+<div class="list" id="foot" style="display: none;width:70%">
+<a href="#" onclick="Disp('foot',false);mail()"><img src="mail.gif" style="width:24px;height:15px;">MAIL</a>
+<a href="#" onclick="Disp('foot',false);mailTo()">&nbsp;<img src="mail.gif" style="width:20px;height:13px;">&nbsp;Mail new song to the song book</a><a href="#" onclick="Disp('foot',false);Youtube()" onTouchStart="touchStart()">Search on YouTube</a>
+<a href="#" onclick="Disp('foot',false);YoutubeMinus()">Seach on YouTube: title + minus one</a>
+<a href="#" onclick="Disp('foot',false);Google()">Seach on Google</a>
+<a href="#" onclick="setting()"><img src="gear.png" style="width:17px;height:17px">&nbsp; Show Screen Setting</a>
+<a href="#" onclick="full()"><img src="full.png" style="width:17px;height:17px">&nbsp;View Full Screen Mode</a>
+<a>Show Degree of Key
+<select name="keymenu" onChange="JavaScript:degree();functionReset();" title="指定したキーでコード譜を度数表記します。">
+<option value="c">-</option><option value="12">C</option><option value="2">D</option><option value="4">E</option><option value="5">F</option><option value="7">G</option><option value="9">A</option><option value="11">B</option><option value="1">C#</option><option value="3">D#</option><option value="5">E#</option><option value="6">F#</option><option value="8">G#</option><option value="12">B#</option><option value="10">A#</option><option value="11">Cb</option><option value="1">Db</option><option value="3">Eb</option><option value="4">Fb</option><option value="6">Gb</option><option value="8">Ab</option><option value="10">Bb</option></select>
+</a>
+
+<div class="accordion">
+	<input id="ac-1" name="accordion" type="checkbox"><a>
+	<label for="ac-1" style="color: #249;">PROVISION of SHORT FORMS</label></a>
+	<div style="text-align: center;">
+	# = Sharp<br>
+	b = Flat<br>
+	M,Maj,maj,mj,nat or Δ = Major<br>
+	m,min or - = Minor chord<br>
+	dim or o = Deminished chord<br>
+	m7b5, h or Φ = Half deminished chord<br>
+	aug or + = Augumented chord<br>
+	S, s4 or sus = Suspended 4th chord<br>
+	on or / = On bass chord or chord on chord<br>
+	add = Added tension<br>
+	| = bar<br>
+<br>
+[: ～ :] = Repeat mark<br>
+/ = "on bass" or "Same chord as a beat"<br>
+' = Same chord as a beat<br>
+% = Repeat a bar<br>
+tag = Coda<br>
+	</div>
+</div>
+<a href="#" onclick="Disp('foot',false)" id="bottom">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLOSE</a>
+</div>
+</div>
+
+
+
+<textarea id="full" style="display:none;height: 100%;width:100%;" onclick="closefull()" cols="35"></textarea>
+
+<script type="text/javascript">
+function full(){Disp('container',false);Disp('full',true);
+document.getElementById('full').value=document.getElementById('tx').value;
+document.getElementById('full').style.fontSize="130%"
+document.getElementById('full').style.color=document.getElementById('tx').style.color;
+document.getElementById('full').style.backgroundColor=document.getElementById('tx').style.backgroundColor;
+document.getElementById('full').style.fontFamily=document.getElementById('tx').style.fontFamily;
+document.getElementById('full').style.fontWeight=document.getElementById('tx').style.fontWeight;
+}
+function closefull(){Disp('container',true);Disp('full',false);}
+
+var song1 = "my-note1";
+var song2 = "my-note2";
+var song3 = "my-note3";
+var song4=  "my-note4";
+var song5 = "my-note5";
+var song6 = "my-note6";
+var song7 = "my-note7";
+var song8 = "my-note8";
+var song9=  "my-note9";
+var song10 = "my-note10";
+var song11 = "my-note11";
+var song12 = "my-note12";
+var settings = "my-set";
+var tx = document.getElementById("tx");
+var sett="";
+
+window.onload = DataReceive;
+function DataReceive(){
+		var data = location.search.substring(1, location.search.length);
+		data = unescape(data);
+	tx.value=data;
+	o=tx.value;
+	document.js.tx.style.fontSize = "100%";
+	sett = localStorage.getItem(settings);
+	var col=sett.match(/cols(.+?) /);
+	document.js.tx.cols=col[1];
+	var row=sett.match(/rows(.+?) /);
+	document.js.tx.rows=row[1];
+	var Siz=sett.match(/size(.+?) /);
+	document.js.tx.style.fontSize=Siz[1]+"%";
+	var bol=sett.match(/bold.+? /);
+	if(bol=="bold1 "){document.js.tx.style.fontWeight="bold";document.getElementById("bold").checked = true;}
+	var bwc=sett.match(/bw.+? /);
+	if(bwc=="bw1 "){black();document.getElementById("bw").checked = true;}
+	var serc=sett.match(/serif./);
+	if(serc=="serif1"){document.js.tx.style.fontFamily="webFont";document.getElementById("ser").checked = true;}}
+
+var title;
+function openSave(){
+  closeEdit();closeSet();
+  text=localStorage.getItem(song1);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tia').value=title};
+  text=localStorage.getItem(song2);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tib').value=title};
+  text=localStorage.getItem(song3);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tic').value=title};
+  text=localStorage.getItem(song4);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tid').value=title};
+  text=localStorage.getItem(song5);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tie').value=title};
+  text=localStorage.getItem(song6);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tif').value=title};
+  text=localStorage.getItem(song7);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tig').value=title};
+  text=localStorage.getItem(song8);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tih').value=title};
+  text=localStorage.getItem(song9);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tii').value=title};
+  text=localStorage.getItem(song10);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tij').value=title};
+  text=localStorage.getItem(song11);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('tik').value=title};
+  text=localStorage.getItem(song12);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('til').value=title};}
+function openLoad(){
+  closeEdit();closeSet();
+  text=localStorage.getItem(song1);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti1').value=title};
+  text=localStorage.getItem(song2);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti2').value=title};
+  text=localStorage.getItem(song3);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti3').value=title};
+  text=localStorage.getItem(song4);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti4').value=title};
+  text=localStorage.getItem(song5);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti5').value=title};
+  text=localStorage.getItem(song6);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti6').value=title};
+  text=localStorage.getItem(song7);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti7').value=title};
+  text=localStorage.getItem(song8);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti8').value=title};
+  text=localStorage.getItem(song9);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti9').value=title};
+  text=localStorage.getItem(song10);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti10').value=title};
+  text=localStorage.getItem(song11);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti11').value=title};
+  text=localStorage.getItem(song12);if(text!=null){title=text.match(/.+?\n|.+?$/);document.getElementById('ti12').value=title};}
+function close(){Disp('menu',true);Disp('save',false);Disp('load',false);Disp('foot',false)}
+
+function save1(){var res = confirm("Save song No.1?");
+if(res==true){localStorage.setItem(song1,tx.value);window.scroll(0,30)}}
+function save2(){var res = confirm("Save song No.2?");
+if(res==true){localStorage.setItem(song2,tx.value);window.scroll(0,30)}}
+function save3(){var res = confirm("Save song No.3?");
+if(res==true){localStorage.setItem(song3,tx.value);window.scroll(0,30)}}
+function save4(){var res = confirm("Save song No.4?");
+if(res==true){localStorage.setItem(song4,tx.value);window.scroll(0,30)}}
+function save5(){var res = confirm("Save song No.5?");
+if(res==true){localStorage.setItem(song5,tx.value);window.scroll(0,30)}}
+function save6(){var res = confirm("Save song No.6?");
+if(res==true){localStorage.setItem(song6,tx.value);window.scroll(0,30)}}
+function save7(){var res = confirm("Save song No.7?");
+if(res==true){localStorage.setItem(song7,tx.value);window.scroll(0,30)}}
+function save8(){var res = confirm("Save song No.3?");
+if(res==true){localStorage.setItem(song8,tx.value);window.scroll(0,30)}}
+function save9(){var res = confirm("Save song No.4?");
+if(res==true){localStorage.setItem(song9,tx.value);window.scroll(0,30)}}
+function save10(){var res = confirm("Save song No.5?");
+if(res==true){localStorage.setItem(song10,tx.value);window.scroll(0,30)}}
+function save11(){var res = confirm("Save song No.6?");
+if(res==true){localStorage.setItem(song11,tx.value);window.scroll(0,30)}}
+function save12(){var res = confirm("Save song No.7?");
+if(res==true){localStorage.setItem(song12,tx.value);window.scroll(0,30)}}
+function load1(){txtchange(); text = localStorage.getItem(song1);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load2(){txtchange(); text = localStorage.getItem(song2);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load3(){txtchange(); text = localStorage.getItem(song3);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load4(){txtchange(); text = localStorage.getItem(song4);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load5(){txtchange(); text = localStorage.getItem(song5);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load6(){txtchange(); text = localStorage.getItem(song6);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load7(){txtchange(); text = localStorage.getItem(song7);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load8(){txtchange(); text = localStorage.getItem(song8);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load9(){txtchange(); text = localStorage.getItem(song9);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load10(){txtchange(); text = localStorage.getItem(song10);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load11(){txtchange(); text = localStorage.getItem(song11);tx.value = text;o=tx.value;window.scroll(0,30)}
+function load12(){txtchange(); text = localStorage.getItem(song12);tx.value = text;o=tx.value;window.scroll(0,30)}
+
+function clean(){txtchange();document.js.tx.value="";clear()}
+
+function Ty(text){
+    txtchange();
+    var text_moji = document.js.tx.value;
+    var moji_len = text_moji.length;
+    var moji_pos = document.js.tx.selectionStart;
+    var moji_1 = text_moji.substr(0, moji_pos);
+    var moji_2 = text_moji.substr(moji_pos, moji_len);
+    document.js.tx.value = moji_1 + text + moji_2;
+    document.js.tx.selectionStart=moji_pos+1}
+
+function bs(){
+	txtchange();
+	var text_moji = document.js.tx.value;
+    var moji_len = text_moji.length;
+    var moji_pos = document.js.tx.selectionStart;
+    var moji_pos2= document.js.tx.selectionEnd;
+    moji_pos=moji_pos-1;
+    var moji_1 = text_moji.substr(0, moji_pos);
+    var moji_2 = text_moji.substr(moji_pos2, moji_len);
+    document.js.tx.value = moji_1 + moji_2;
+    document.js.tx.selectionStart=moji_pos;
+    document.js.tx.selectionEnd=moji_pos}
+
+function del(){
+	txtchange();
+    var text_moji = document.js.tx.value;
+    var moji_len = text_moji.length;
+    var moji_pos = document.js.tx.selectionStart;
+    var moji_pos2= document.js.tx.selectionEnd;
+    moji_pos2=moji_pos2+1;
+    var Str1 = text_moji.substr(0, moji_pos);
+    var Str2 = text_moji.substr(moji_pos2, moji_len);
+    document.js.tx.value = Str1 + Str2;
+    document.js.tx.selectionStart=moji_pos;
+    document.js.tx.selectionEnd=moji_pos}
+
+function larr(){
+    var moji_pos = document.js.tx.selectionStart;
+    document.js.tx.selectionStart=moji_pos-1;
+    document.js.tx.selectionEnd=moji_pos-1}
+function rarr(){
+    var moji_pos = document.js.tx.selectionStart;
+    document.js.tx.selectionStart=moji_pos+1;
+    document.js.tx.selectionEnd=moji_pos+1}
+
+function selectall(obj){tx.select()}
+
+function readOnly(obj){document.js.tx.readOnly=true;}
+function read(obj){document.js.tx.readOnly=false;}
+
+function addLine(){var row=document.js.tx.rows;document.js.tx.rows = row+1;}
+function removeLine(){var row=document.js.tx.rows;document.js.tx.rows = row-1;}
+function addCols(){var col=document.js.tx.cols;document.js.tx.cols = col+1;}
+function removeCols(){var col=document.js.tx.cols;document.js.tx.cols = col-1;}
+var size=100;
+function largeFont(){size=size+5;
+				document.js.tx.style.fontSize = size+"%";}
+function smallFont(){size=size-5;
+				document.js.tx.style.fontSize = size+"%";}
+function Bold(){if(document.getElementById('bold').checked){document.getElementById("tx").style.fontWeight="bold"}else{document.js.tx.style.fontWeight = "normal"}}
+function BW(){if(document.getElementById('bw').checked){black()}else{white()}}
+function black(){
+document.js.tx.style.border="thick solid black";document.js.tx.style.color="white";document.js.tx.style.background="black";document.body.style.backgroundColor="#bbb";document.js.sharp.style.background="#bbb";document.js.flat.style.background="#bbb"}
+function white(){document.js.tx.style.border="thin solid gray";document.js.tx.style.color="black";document.js.tx.style.background="white";document.body.style.backgroundColor="white";document.js.sharp.style.background="white";document.js.flat.style.background="white"}
+
+
+function serif(){if(document.getElementById('ser').checked){document.js.tx.style.fontFamily='webFont'}else{document.js.tx.style.fontFamily="monospace"}}
+
+var u1="default";
+var u2="";var u3="";var u4="";var u5="";var u6="";var u7="";var u8="";var u9="";var u10="";var u11="";var u12="";var u13="";var u14="";var u15="";var u16="";var u17="";var u18="";
+function txtchange(){document.getElementById("undo").style.color="blue";DispIn('undo0',false);DispIn('undo1',true)
+	u18=u17;u17=u16;u16=u15;u15=u14;u14=u13;u13=u12;u12=u11;u11=u10;u10=u9;u9=u8;u8=u7;u7=u6;u6=u5;u5=u4;u4=u3;u3=u2;u2=u1;
+	u1=document.js.tx.value;}
+function undo(){if("default"!=u1){document.js.tx.value=u1;
+u1=u2;u2=u3;u3=u4;u4=u5;u5=u6;u6=u7;u7=u8;u8=u9;u9=u10;u10=u11;u11=u12;u12=u13;u13=u14;u14=u15;u15=u16;u16=u17;u17=u18;
+u18="undoend";
+if("default"==u1){document.getElementById("undo").style.color="white";DispIn('undo0',true);DispIn('undo1',false)}
+if("undoend"==u1){document.getElementById("undo").style.color="white";DispIn('undo0',true);DispIn('undo1',false);alert("can not undo anymore");
+u1="default"}}}
+
+function DispIn(id,visible){document.getElementById(id).style.display=visible?"inline":"none"}
+
+var meta = document.createElement('meta');
+function view(){
+meta.setAttribute('name', 'viewport');
+meta.setAttribute('content', 'width=initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, width=device-width, user-scalable=no');
+document.getElementsByTagName('head')[0].appendChild(meta);}
+
+function view2(){
+meta.setAttribute('name', 'viewport');
+meta.setAttribute('content', 'width=initial-scale=1.0, minimum-scale=0.7, maximum-scale=2.0, width=device-width, user-scalable=yes');
+document.getElementsByTagName('head')[0].appendChild(meta);}
+
+function edit(){Disp('type',true);Disp('set0',false);close();Disp('set',false)}
+function closeEdit(){Disp('set0',true);Disp('type',false)}
+function setting(){Disp('set',true);DispIn('set0',false);Disp('type',false);close()}
+function closeSet(){Disp('foot',false);Disp('set',false);DispIn('set0',true)}
+function saveSet(){
+	var row=document.js.tx.rows;
+	var col=document.js.tx.cols;
+	var siz=size;
+	if(document.getElementById('bold').checked){var boldset="1"}else{var boldset="0"}
+	if(document.getElementById('bw').checked){var bwset="1"}else{var bwset="0"}
+	if(document.getElementById('ser').checked){var serset="1"}else{var serset="0"}
+	sett= "cols"+col+ " rows"+row+" size"+siz+" bold"+boldset+" bw"+bwset+" serif"+serset;
+	localStorage.setItem(settings,sett);
+	Disp('set',false);DispIn('set0',true)}
+function defaultSet(){
+	document.js.tx.cols="50";
+	document.js.tx.rows="16";
+	document.js.tx.style.fontSize="100%";
+	document.js.tx.style.fontWeight="normal";
+	document.getElementById("bold").checked =false;
+	white()
+	document.getElementById("bw").checked =false;
+	document.js.tx.style.fontFamily="monospace";
+	document.getElementById("ser").checked =false;}
+	
+var charts=new string(charts);
+var title=new string(title);
+
+function mail(){charts=document.getElementById('tx').value;
+if(charts.match(/\".+?\"/)){title=charts.match(/\".+?\"/)}else{title="JAZZ STANDARD SONG BOOK"}
+location.href="mailto:?subject="+ title +"&body="+escape(document.getElementById('tx').value)}
+function mailTo(){charts=document.getElementById('tx').value;
+if(charts.match(/\".+?\"/)){title=charts.match(/\".+?\"/)}else{title="JAZZ STANDARD SONG BOOK"}
+location.href="mailto:jazzstandardsongbook@gmail.com?subject="+ title +"&body="+escape(document.getElementById('tx').value)}
+
+function touchStart(){var interval = 1700;
+timer = setTimeout(function()
+{
+Disp('searchWindow',true);
+}, interval);}
+function touchMove(){clearFunction();}
+function touchEnd(){clearFunction();}
+function onTouchCancel(){clearFunction();}
+function clearFunction(){clearTimeout(timer);}
+
+function YoutubeMinus(){X=document.js.tx.value;
+X=X.replace(/ /g,"+")
+title=X.match(/(?=").+?(?=")/);
+var URL = "http://www.youtube.com/results?search_query=" + title + '+"minus+one"';
+location.href=URL}
+function Google(){X=document.js.tx.value;
+X=X.replace(/ /g,"+")
+title=X.match(/(?=").+?(?=")/);
+var URL = "https://www.google.com/search?q=" + title;
+location.href=URL}
+
+function foot(){Disp('set',false);Disp('type',false);Disp('save',false);Disp('load',false);Disp('menu',true);Disp('set0',true);
+if(document.getElementById('foot').style.display=='none'){Disp('foot',true)}else{Disp('foot',false)}}
+
+
+function degree(){document.js.sharp.value="";	// 度数を表記
+showDegree();}
+function showDegree(){key=document.js.keymenu.options[document.js.keymenu.selectedIndex].value;
+txtchange();reset();
+for (fc = 0; fc<key;){ down();}
+deg=document.js.tx.value;
+title=deg.match(/".+?"/);
+deg=deg.replace(/A#/g, "#VI");	
+deg=deg.replace(/B#/g, "#VII");
+deg=deg.replace(/C#/g,"#I");
+deg=deg.replace(/D#/g, "#II");
+deg=deg.replace(/F#/g,"#IV");
+deg=deg.replace(/G#/g, "#V");
+deg=deg.replace(/Ab/g, "bVI");
+deg=deg.replace(/Bb/g,"bVII");
+deg=deg.replace(/Cb/g, "bI");
+deg=deg.replace(/Db/g,"bII");
+deg=deg.replace(/Eb/g, "bIII");
+deg=deg.replace(/Fb/g, "bIV");
+deg=deg.replace(/Gb/g,"bV");
+deg=deg.replace(/A(?!J)/g, "VI");
+deg=deg.replace(/B/g, "VII");
+deg=deg.replace(/C(?!HORD|hord)/g,"I");
+deg=deg.replace(/D/g, "II");
+deg=deg.replace(/E/g, "III");
+deg=deg.replace(/F/g,"IV");
+deg=deg.replace(/G/g, "V");
+deg=deg.replace(/CHORⅡ/g, "CHORD");
+deg=deg.replace(/".+?"/,title);
+    selectedKey=document.js.keymenu.options[document.js.keymenu.selectedIndex].text;
+    deg=deg.replace(/key.+?\n/,"key of "+selectedKey+"\n");
+document.js.tx.value=deg;
+if(key=="c"){reset()}
+clear();}
+//></script></html>

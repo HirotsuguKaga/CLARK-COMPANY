@@ -1,0 +1,627 @@
+<html><meta charset="UTF-8"><meta http-equiv="Content-Script-type" content="text/javascript"><meta name="viewport" content="width=device-width"><link href="b.css" rel="stylesheet" type="text/css"><script type="text/javascript" src="a.js"></script>
+<div id="dia"><h1>CHORD DIAGRAMS</h1><br>
+<a href="JavaScript:Disp('Cho',true);Disp('Gyp',false);Disp('Key',false);Disp('Gui',false)">Chord Interval</a><br><a href="JavaScript:Disp('Cho',false);Disp('Gyp',false);Disp('Key',true);Disp('Gui',false)">Piano Chord Chart</a><br>
+<a href="JavaScript:Disp('Cho',false);Disp('Gui',true);Disp('Key',false);Disp('Gyp',false)">Guitar Chord Chart</a><br>
+<a href="JavaScript:Disp('Cho',false);Disp('Gyp',true);Disp('Key',false);Disp('Gui',false)">Gypsy Style Chord Chart</a>
+
+<div id="Cho"><h2>Chart of Chord Intereval</h2><form name="js"> &nbsp;&nbsp;<a href="JavaScript:upp()">Sharp</a>&times;<input type="text" name="sharp" readonly=""><a href="JavaScript:dow()">Flat</a>&times;<input type="text" name="flat" readonly=""><br>
+<br>
+<h5>CHORD CHART KEY of </h5><input id="keyname" type="text" value="C " readonly><br>
+<textarea id="tx" class="tx" cols="42" rows="46" style="font-family:MONOSPACE" readonly>
+   name :cohrd tone
+ Major  { R  | M3 | P5 }
+   C M  [ C  | E  | G  ]
+
+ Minor  { R  | m3 | P5 }
+   C m  [ C  | Eb | G  ]
+
+   7th  { R  | M3 | P5 | m7 }
+   C 7  | C  | E  | G  | Bb ]
+   
+  m7th  { R  | m3 | P5 | m7 }
+   C m7 [ C  | Eb | G  | Bb ]
+
+  M7th  { R  | M3 | P5 | M7 }
+   C M7 | C  | E  | G  | B  ]
+
+  mM7th { R  | m3 | P5 | M7 }
+   C m7 [ C  | Eb | G  | B  ]
+
+   6th  { R  | M3 | P5 | M6 }
+   C 6  | C  | E  | G  | A  ]
+
+  m6th  { R  | m3 | P5 | M6 }
+   C m6 [ C  | Eb | G  | A  ]
+
+   dim  { R  | m3 | b5 | M6 }
+   C o  | C  | Eb | Gb | A  ]
+
+   alt  { R  | M3 | +5 }
+   C m7 [ C  | E  | G# ]
+
+   sus4 { R  | P4 | P5 }
+   C s4 [ C  | F  | G  ]
+
+   sus2 { R  | M2 | P5 }
+   C s2 [ C  | D  | G  ]
+  
+   9th  { R  | M3 | P5 | m7 | M2 }
+   C 9  [ C  | E  | G  | Bb | D  ]
+
+   13th { R  | M3 | P5 | m7 | M9 | M6 }
+   C 13 [ C  | E  | G  | Bb | D  | A  ]
+
+int [R|m2|M2|m3|M3|P4|b5|P5|m6|M6|m7|M7]
+deg [1|b2| 2|b3| 3| 4|b5| 5|b6| 6|b7| 7]
+semi[0| 1| 2| 3| 4| 5| 6| 7| 8| 9|10|11]</textarea></form>
+<div style="font-size:0.7em"><br style="line-height: 50%;"><input type="radio" name="fontSi" onclick="fontSiz(0)">SMALL&nbsp;&nbsp;&nbsp;<input type="radio" name="fontSi" onclick="fontSiz(1)" checked="">MIDDLE&nbsp;&nbsp;&nbsp;<input type="radio" name="fontSi" onclick="fontSiz(2)">LARGE<br><br><br><script type="text/javascript"><!--
+function fontSiz(num){switch(num){
+case 0:document.getElementById('tx').style.fontSize="80%";break;
+case 1:document.getElementById('tx').style.fontSize="100%";break;
+case 2:document.getElementById('tx').style.fontSize="120%";break;}} //--></script></div>
+<br><h5><a href="JavaScript:Disp('Cho',false)">BACK</a></h5></div>
+
+<div id="Gui"><h2>Guitar Chord</h2>
+<pre>
+CM7(=C+Em)            CM79<span style="text-decoration:line-through">
+     7       8  12        
+ 5   5       8  12      3 
+ 4   5   9   9  12      4 
+ 5   5   9   9  10      2 
+ 3       7              3 
+         8                
+</span>
+C6                      <span style="text-decoration:line-through">
+ 3   5                  
+ X   5                  
+ 2   5   9              
+ 2   5   7              
+ 3       7              
+         8              
+</span>
+Cm7(Cm+Eb)           Cm9<span style="text-decoration:line-through">
+     6        8          
+ 4   4        8        3 
+ 3   5   8    8        3 
+ 5   5   8    8        1 
+ 3       X             3 
+         8               
+</span>
+C7                     C13<span style="text-decoration:line-through">
+     6        8        9    
+ 5   5       11        9  10
+ 3   5   9    9        8   9
+ 5   5   8    8        7   8
+ 3       x                  
+         8                 8
+</span>
+Co(=Ebo,Gbo,Ao)    <span style="text-decoration:line-through">
+     5   8        
+ 4   4   7   7    
+ 2   5   8   5    
+ 4   4   7   7    
+ 3           6    
+                  
+</span>
+C+                  <span style="text-decoration:line-through">
+ 4           12     
+ 5   4   9    9     
+ 5   5   9    9     
+ X   6        X     
+ 3   7       10x    
+         8          
+</span>
+Ch (Cm7b5)           <span style="text-decoration:line-through">
+     6   6   11    
+ 4   4   7   11    
+ 3   5   8   11    
+ 4   4   X   10    
+ 3       X         
+         8         
+</span></pre>
+<br><h5><a href="JavaScript:Disp('Gui',false)">BACK</a></h5></div>
+
+<div id="Key"><h2>KEYBOARD</h2>
+<br>
+<TABLE><TR>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">m2nd</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">m3rd</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">#11th<BR>b5th</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">#5th<BR>b13th</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">m7th</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+</TR><TR>
+<TD colspan="4" class="hakken2">1st</TD>
+<TD colspan="4" class="hakken2">M2nd<BR>&nbsp;9th</TD>
+<TD colspan="4" class="hakken2">M3rd</TD>
+<TD colspan="4" class="hakken2">P4th<BR>11th</TD>
+<TD colspan="4" class="hakken2">P5th</TD>
+<TD colspan="4" class="hakken2">M6th<BR>13th</TD>
+<TD colspan="4" class="hakken2">M7th</TD></TR></TABLE><BR>
+
+<h5>C Major (C)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+</TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C minor (Cm)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C 7th (C7)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+</TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C Major 7th (CM7, Cmaj7, Cnat7)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C minor 7th (Cm7)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C minor Major 7th (CmM7)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C Major 6th (C6)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C minor 6th (Cm6)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C diminished (Co, Cdim)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C Half diminished (Ch, Cm7b5)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C augmented (C+, Caug, C+5, C(#5))</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C suspended 4th (Cs, Csus, Csus4)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+<br><a href="index.html" id="T">Back to index</a><br>
+<br>
+<h2>Superimposition</h2><br>
+
+<h5>C 9th (C9)</h5><TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken5">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD></TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken6">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C 11th (C11)</h5>
+<TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken5">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken5">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+</TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken6">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken6">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C 13th (C13)</h5>
+<TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken5">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken5">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken5">&nbsp;</TD>
+<TD colspan="2" class="kokken2">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+</TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken6">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken6">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken6">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C Major 6th added 9th (C69)</h5>
+<TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken5">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+</TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken6">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C added 9th (Cadd9, C2)</h5>
+<TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken5">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+</TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken6">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C added 11th (Cadd11)</h5>
+<TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken5">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+</TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken6">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE><BR>
+
+<h5>C added #11th (Cadd#11)</h5>
+<TABLE><TR>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken3">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken3">&nbsp;</TD>
+<TD colspan="2" class="hakken3">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="2" class="hakken1">&nbsp;</TD>
+<TD colspan="2" class="kokken">&nbsp;</TD>
+<TD colspan="3" class="hakken1">&nbsp;</TD>
+</TR><TR>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken4">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD>
+<TD colspan="4" class="hakken2">&nbsp;</TD></TR></TABLE>
+<br><h5><a href="JavaScript:Disp('Key',false)">BACK</a></h5></div>
+
+<div id="Gyp"><h2>GYPSY STYLE</h2>
+<pre style="fOnt-family:fOnt-family:MONOSPACE;text-align:left;fOnt-stretch:nOrmal;">
+1st E&#x250F;--&#x252F;--&#x252F;--&#x252F;--&#x252F;--&#x252F;--&#x252F;--&#x252F;--&#x252F;
+2nd B&#9507;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;
+3rd G&#9507;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;
+4th D&#9507;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;--&#x253F;
+5th A&#9507;A#&#x253F;B &#x253F;C &#x253F;C#&#x253F;D &#x253F;D#&#x253F;E &#x253F;F &#x253F;
+6th E&#x2517;F &#x2537;F#&#x2537;G &#x2537;G#&#x2537;A &#x2537;A#&#x2537;B &#x2537;C &#x2537;
+               3       5      7
+
+@=root note &nbsp;&nbsp;&nbsp;O=chord note
+
+    6th chord
+1st&#x252F;-&#x252F;-&#x252F;-&#x252F;- &#x252F;-&#x252F;-&#x252F;-&#x252F;-
+2nd&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;-&#x253F;-
+3rd&#x253F;-&#x253F;-&#x253F;O&#x253F;- &#x253F;-&#x253F;O&#x253F;-&#x253F;-
+4th&#x253F;O&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;O&#x253F;-&#x253F;-
+5th&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;@&#x253F;-
+6th&#x2537;-&#x2537;@&#x2537;-&#x2537;- &#x2537;-&#x2537;-&#x2537;-&#x2537;-
+
+    Major 7th chord
+1st&#x252F;-&#x252F;-&#x252F;-&#x252F;- &#x252F;-&#x252F;-&#x252F;-&#x252F;-
+2nd&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;-&#x253F;-
+3rd&#x253F;-&#x253F;O&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;O&#x253F;-
+4th&#x253F;-&#x253F;O&#x253F;-&#x253F;- &#x253F;O&#x253F;-&#x253F;-&#x253F;-
+5th&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;@&#x253F;-&#x253F;-
+6th&#x2537;@&#x2537;-&#x2537;-&#x2537;- &#x2537;-&#x2537;-&#x2537;-&#x2537;-
+
+    7th chord
+1st&#x252F;-&#x252F;-&#x252F;-&#x252F;- &#x252F;-&#x252F;-&#x252F;-&#x252F;-
+2nd&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;-&#x253F;-
+3rd&#x253F;-&#x253F;-&#x253F;O&#x253F;- &#x253F;-&#x253F;-&#x253F;O&#x253F;-
+4th&#x253F;-&#x253F;O&#x253F;-&#x253F;- &#x253F;-&#x253F;O&#x253F;-&#x253F;-
+5th&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;@&#x253F;-
+6th&#x2537;-&#x2537;@&#x2537;-&#x2537;- &#x2537;-&#x2537;-&#x2537;-&#x2537;-
+
+    minor 7th chord
+1st&#x252F;-&#x252F;-&#x252F;-&#x252F;- &#x252F;-&#x252F;-&#x252F;-&#x252F;-
+2nd&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;-&#x253F;-
+3rd&#x253F;-&#x253F;O&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;O&#x253F;-
+4th&#x253F;-&#x253F;O&#x253F;-&#x253F;- &#x253F;O&#x253F;-&#x253F;-&#x253F;-
+5th&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;@&#x253F;-
+6th&#x2537;-&#x2537;@&#x2537;-&#x2537;- &#x2537;-&#x2537;-&#x2537;-&#x2537;-
+
+    minor 6th chord(Deminished chord)
+1st&#x252F;-&#x252F;-&#x252F;-&#x252F;- &#x252F;-&#x252F;-&#x252F;-&#x252F;-
+2nd&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;-&#x253F;-
+3rd&#x253F;-&#x253F;O&#x253F;-&#x253F;- &#x253F;-&#x253F;O&#x253F;-&#x253F;-
+4th&#x253F;O&#x253F;-&#x253F;-&#x253F;- &#x253F;O&#x253F;-&#x253F;-&#x253F;-
+5th&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;@&#x253F;-
+6th&#x2537;-&#x2537;@&#x2537;-&#x2537;- &#x2537;-&#x2537;-&#x2537;-&#x2537;-
+
+    Half Deminished chord
+1st&#x252F;-&#x252F;-&#x252F;-&#x252F;- &#x253F;-&#x252F;-&#x252F;-&#x252F;-
+2nd&#x253F;-&#x253F;-&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;O&#x253F;-
+3rd&#x253F;-&#x253F;O&#x253F;-&#x253F;- &#x253F;-&#x253F;O&#x253F;-&#x253F;-
+4th&#x253F;-&#x253F;O&#x253F;-&#x253F;- &#x253F;-&#x253F;-&#x253F;O&#x253F;-
+5th&#x253F;-&#x253F;-&#x253F;O&#x253F;- &#x253F;-&#x253F;@&#x253F;-&#x253F;-
+6th&#x2537;-&#x2537;@&#x2537;-&#x2537;- &#x2537;-&#x2537;-&#x2537;-&#x2537;-</pre>
+<br><h5><a href="JavaScript:Disp('Gyp',false)">BACK</a></h5></div>
+<br><br>
+<div style="text-align:right"><h5><a href="uti.html">Back to Utilities</a></h5></div>
+<div style="text-align:left"><h5><a href="index.html">Back to Index</a></h5></div></div></html>

@@ -1,0 +1,250 @@
+<html><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="Content-Script-type" content="text/javascript"><meta name="viewport" content="width=device-width"><link href="b.css" rel="stylesheet" type="text/css"><script type="text/javascript" src="a.js"></script>
+<script type="text/javascript">
+window.onload = onBodyLoad;
+function onBodyLoad(){ 
+    document.addEventListener("deviceready",onDeviceReady,false);}
+
+function play(){
+        var filename = "440Hz.mp3";
+        var basePath = String(location);
+        var path = basePath.substr(0, basePath.lastIndexOf("/"));
+        var url = path+"/"+filename;
+        (new Audio(url)).play();}
+
+</script>
+<style>
+table,th,td{width:95%;border:1px gray solid}
+.b{font-weight:900;width:30%}
+</style>
+
+<h1>UTILITIES</h1>
+
+<div class="help">
+
+<DIV ID="En" style="font-size: 130%;font-family: impact;font-weight:bold;line-height:185%">
+	<div align="right">
+	<a href="JavaScript:Disp('Ja',true);Disp('En',false)" style="line-height: 180%;">日本語</a><br >
+	<a href="JavaScript:Disp('Ch',true);Disp('En',false)" style="line-height: 180%;">中文</a><br></div>
+ <h4><a href="list.htm">Categorical list</a></h4><br>
+<a href="list.htm#musician">&nbsp;MUSICIANS</a><br>
+<a href="list.htm#decade">&nbspBY DECADE</a><br>
+<a href="list.htm#genre">&nbspGENRE</a><br>
+<a href="list2.htm#etc">&nbsp&nbspetc.</a><br>
+
+<a href="je.htm">&nbspJAPANESE TITLE</a><br>
+<hr>
+ <h4>UTILITIES</h4><br>
+<a href="dia.html">+Chord diagram+</a><br>
+<a href="JavaScript:Disp('scale',true);Scroll2()">+List of scales+</a><br>
+<a href="dice.html">+Musical Dictionary+</a><br>
+<a href="note.html">+Song editor+</a><br>
+<br>
+&nbsp;<a href="index.html">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="home.png"> BACK TO SONG BOOK</a>
+</div>
+
+
+
+<DIV ID="Ch" style="font-size: 130%;font-family: impact;font-weight:bold">
+	<div align="right">
+	<a href="JavaScript:Disp('Ja',true);Disp('Ch',false)" style="line-height: 180%;">日本語</a><br >
+	<a href="JavaScript:Disp('Ch',false);Disp('En',true)" style="line-height: 180%;">English</a><br></div>
+<a href="dia.html">+Chord diagram+</a><br>
+<span style="font-size: 80%;">&nbsp;&nbsp;&nbsp;&nbsp;<strong>&#x9375;&#x76e4;&#x6a02;&#x5668;&#x548c;&#x5f26;</strong></span><br>
+<br>
+<a href="JavaScript:Disp('scale',true);Scroll2()">+List of scales+</a><br>
+<span style="font-size: 80%;">&nbsp;&nbsp;&nbsp;&nbsp;<strong>&#x97f3;&#x9636;&#x8868;</strong></span><br>
+<br>
+<a href="dicc.html">+Musical Dictionary+</a><br>
+<span style="font-size: 80%;">&nbsp;&nbsp;&nbsp;&nbsp;<strong>&#x97f3;&#x4e50;&#x672f;&#x8bed;&#x8bcd;&#x5178;</strong></span><br>
+<br><br>
+<br>
+<a href="note.html?&quot;&quot;%0A%0A[ | | | |%0A| | | | ]%0A[ | | | |%0A| | | | ]">+Song editor+</a><br>
+<br style="line-height:340%">
+&nbsp;<a href="index.html">&nbsp;&nbsp;&nbsp;&nbsp;&gt;Back to Song book</a>
+</div>
+
+
+
+<DIV ID="Ja" style="font-size: 130%;font-family: impact;font-weight:bold">
+	<div align="right">
+	<a href="JavaScript:Disp('Ja',false);Disp('En',true)" style="line-height: 180%;">English</a><br >
+	<a href="JavaScript:Disp('Ch',true);Disp('Ja',false)" style="line-height: 180%;">中文</a><br></div>
+<br>
+<a href="dia.html">+コード表+</a><br>
+<br>
+<a href="JavaScript:Disp('scale',true);Scroll2()">+音階表+</a><br>
+<br>
+<a href="dicj.html">+音楽用語辞書+</a><br>
+<br>
+<a href="list.htm">+ジャンル別曲名リスト+</a><br>
+<br>
+<a href="je.htm">+邦題リスト+</a><br>
+<br>
+<br>
+<a href="note.html?&quot;&quot;%0A%0A[ | | | |%0A| | | | ]%0A[ | | | |%0A| | | | ]">+ソング・エディター+</a><br>
+<br style="line-height:340%">
+&nbsp;<a href="index.html">&nbsp;&nbsp;&nbsp;&nbsp;&gt;ソングブックへもどる</a>
+</div>
+
+
+<section id="scale"><h3>Scales</h3>
+
+<table style="width:95%">
+<tr><th colspan="2">Basic scales</th></tr>
+<tr><td class="b">Major</td>		<td>1 M2 M3 P4 P5 M6 M7</td></tr>
+<tr><td class="b">Minor</td>		<td>1 M2 m3 P4 P5 m6 m7</td></tr>
+<tr><td class="b">Harmonic Minor</td>	<td>1 M2 m3 P4 P5 m6 M7</td></tr>
+<tr><td class="b">Melodic Minor</td>	<td>1 M2 m3 P4 P5 M6 M7(ascending)<br>1 M2 m3 P4 P5 m6 m7(descending)</td></tr>
+<tr><th colspan="2">Church modes</th></tr>
+<tr><td class="b">Ionian</td>		<td>1 M2 M3 P4 P5 M6 M7(=Major)</td></tr>
+<tr><td class="b">Dorian</td>		<td>1 M2 m3 P4 P5 M6 m7</td></tr>
+<tr><td class="b">Flygian</td>		<td>1 m2 m3 P4 P5 m6 m7</td></tr>
+<tr><td class="b">Lydian</td>		<td>1 M2 M3 #4 P5 M6 M7</td></tr>
+<tr><td class="b">Myxolydian</td>	<td>1 M2 M3 P4 P5 M6 m7</td></tr>
+<tr><td class="b">Aeolian</td>		<td>1 M2 m3 P4 P5 m6 m7(=Natural minor)</td></tr>
+<tr><td class="b">Locrian</td>		<td>1 m2 m3 P4 b5 m6 m7</td></tr>
+<tr><th colspan="2">Symmetrical scales</th></tr>
+<tr><td class="b">Diminished<br>
+	(Whole Half Diminished)</td>	<td>1 M2 b3 P4 b5 #5 M6 M7 =Idim+IIdim</td></tr>
+<tr><td class="b">Combination of diminished<br>
+	(Half Whole Diminished)</td>	<td>1 b2 b3 b4 b5 5 6 b7 =Idim+#Idim</td></tr>
+<tr><td class="b">Whole tone</td>	<td>1 M2 M3 #4 b6 b7</td></tr>
+<tr><td class="b">Chromatic</td>	<td>1 #1 M2 #2 M3 P4 #4 P5 #5 M6 #6 7</td></tr>
+<tr><td class="b">Augmented</td>	<td>1 #2 M3 P5 #5 M7</td></tr>
+<tr><td class="b">Tritone</td>		<td>1 m2 M3 #4 P5 m7</td></tr>
+<tr><th colspan="2">Pentatonic</th></tr>
+<tr><td class="b">Major pentatonic</td>	<td>1 M2 M3 P5 M6</td></tr>
+<tr><td class="b">Minor pentatonic</td>	<td>1 m3 P4 P5 m7</td></tr>
+<tr><th colspan="2">Dominant scales</th></tr>
+<tr><td class="b"></td>	<td>1 m2 M3 P4 P5 m6 M7</td></tr>
+<tr><td class="b">Double harmonic major<br>
+	(Harmonic Minor Perfect 5th Below)</td>	<td>1 m2 M3 P4 P5 m6 m7<br>&nbsp;&nbsp;&nbsp; aka.Arabic, Persian, Byzantine</td></tr>
+<tr><td class="b">Phrygian dominant</td>	<td>1 m2 M3 P4 P5 m6 m7<br>&nbsp;&nbsp;&nbsp; aka. Freygish, Jewish, Klezmer</td></tr>
+<tr><td class="b">Altered Dominant 7th</td>	<td>1 m2 #2 M3 #4 m6 m7</td></tr>
+<tr><th colspan="2">Ethnic scales</th></tr>
+<tr><td class="b">Spanish 8 note</td>		<td>1 m2 m3 M3 P4 P5 m6 m7</td></tr>
+<tr><td class="b">Arabic</td>			<td>1 m2 M3 P4 P5 m6 M7</td></tr>
+<tr><td class="b">Hungarian</td>		<td>1 M2 m3 #4 P5 m6 M7</td></tr>
+<tr><th colspan="2">Ethnic scales</th></tr>
+<tr><td class="b">Spanish octatonic</td>	<td>1 m2 m3 M3 P4 P5 m6 m7</td></tr>
+<tr><td class="b">Arabic, Persian, Byzantine</td><td>1 m2 M3 P4 P5 m6 M7<br>&nbsp;&nbsp;&nbsp; =Double harmonic major</td></tr>
+<tr><td class="b">Freygish, Jewish, Klezmer</td><td>1 m2 M3 P4 P5 m6 m7<br>&nbsp;&nbsp;&nbsp; =Phrygian dominant</td></tr>
+<tr><td class="b">Ukrainian Dorian<br>
+	altered Dorian scale</td>		<td>1 M2 m3 #4 P5 M6 m7</td></tr>
+<tr><td class="b">Hungarian minor</td>		<td>1 M2 m3 #4 P5 m6 M7</td></tr>
+<tr><td class="b">Gypsy major</td>		<td>1 m2 M3 P4 P5 m6 M7</td></tr>
+<tr><td class="b">Hindu</td>		<td>1 M2 M3 P4 P5 m6 m7</td></tr>
+<tr><td class="b">Chinese pentatonic(徴調式)</td><td>1 M2    P4 P5 M6 </td></tr>
+<tr><td class="b">Okinawan pentatonic</td>	<td>1 M3 P4 P5    M7</td></tr>
+<tr><td class="b">Miyako pentatonic</td>	<td>1 m2    P4 P5 m6 </td></tr>
+<tr><td class="b">Kumoi pentatonic</td>		<td>1 M2 m3 P5 m6 </td></tr>
+<tr><td class="b">Iwato pentatonic</td>		<td>1 m2    P4 b5 m7 </td></tr></table>
+<br><br>
+<h4>Chart of scale notes</h4>
+<form name="js">&nbsp;&nbsp;&nbsp;<a href="JavaScript:upp()">Sharp</a>&times;<input type="text" name="sharp" style="font-size:1.5em;font-weight:900" readonly=""><a href="JavaScript:dow()">Flat</a>&times;<input type="text" name="flat" style="font-size:1.5em;font-weight:900" readonly="">
+<h5>KEY of </h5><input id="keyname" type="text" value="C " style="font-size:1.5em;font-weight:900;width:2em" readonly><br>
+<textarea id="tx" class="tx" cols="37" rows="65" style="font-family:MONOSPACE;font-size:1.4em;margin-left:1em;padding:0.5em" readonly>
+Major:
+ C &nbsp;D &nbsp;E &nbsp;F &nbsp;G &nbsp;A &nbsp;B 
+
+Minor:
+ C &nbsp;D &nbsp;Eb&nbsp;F &nbsp;G &nbsp;Ab&nbsp;Bb
+
+Harmonic minor :
+ C &nbsp;D &nbsp;Eb&nbsp;F &nbsp;G &nbsp;Ab&nbsp;B 
+
+Melodic minor : 
+ C &nbsp;D &nbsp;Eb&nbsp;F &nbsp;G &nbsp;A &nbsp;B &nbsp;(ascending)
+ C &nbsp;D &nbsp;Eb&nbsp;F &nbsp;G &nbsp;A &nbsp;B &nbsp;(descending)
+-----------------------------------
+ionian:
+ C &nbsp;D &nbsp;E &nbsp;F &nbsp;G &nbsp;A &nbsp;B &nbsp;(=Major)
+
+dorian:
+ C &nbsp;D &nbsp;Eb&nbsp;F &nbsp;G &nbsp;A &nbsp;Bb
+
+flygian:
+ C &nbsp;Db&nbsp;Eb&nbsp;F &nbsp;G &nbsp;Ab&nbsp;Bb
+
+lydian:
+ C &nbsp;D &nbsp;E &nbsp;F#&nbsp;G &nbsp;A &nbsp;B 
+
+myxolydian:
+ C &nbsp;D &nbsp;E &nbsp;F &nbsp;G &nbsp;A &nbsp;Bb
+
+aeolian:
+ C &nbsp;D &nbsp;Eb&nbsp;F &nbsp;G &nbsp;Ab&nbsp;Bb&nbsp;(=Natural minor)
+
+locrian:
+ C &nbsp;Db&nbsp;Eb&nbsp;F &nbsp;Gb&nbsp;Ab&nbsp;Bb
+
+-----------------------------------
+*Symmetrical scales*
+
+Diminished(Whole Half Diminished)
+ C &nbsp;D &nbsp;Eb&nbsp;F#&nbsp;G#&nbsp;A &nbsp;(=C dim+D dim)
+
+Combination of diminished
+(Half Whole Diminished)
+ C &nbsp;Db&nbsp;Eb&nbsp;F#&nbsp;G &nbsp;A &nbsp;(=C dim+C#dim)
+
+Whole tone
+ C &nbsp;D &nbsp;E &nbsp;F#&nbsp;G#&nbsp;Bb
+
+Chromatic
+ C &nbsp;Db&nbsp;D &nbsp;Eb&nbsp;E &nbsp;F Gb&nbsp;G Ab&nbsp;A &nbsp;Bb&nbsp;B 
+
+Augmented
+ C &nbsp;D#&nbsp;E &nbsp;G &nbsp;G#&nbsp;B 
+
+Tritone
+ C &nbsp;Db&nbsp;E &nbsp;F#&nbsp;G &nbsp;Bb
+
+-----------------------------------
+*Pentatonic*
+
+Major pentatonic
+ C &nbsp;D &nbsp;E &nbsp;G &nbsp;A 
+
+Minor pentatonic
+ C &nbsp;Eb&nbsp;F &nbsp;G &nbsp;Bb</textarea></form><br>
+<table>
+<tr><th>Degree</th><th>Name</th><th>Meaning</th><th>Note (in C)</th></tr>
+<tr><td>1st</td><td>Tonic</td><td>Tonal center, note of final resolution</td><td>C</td></tr>
+<tr><td>2nd</td><td>Supertonic</td><td>One whole step above the tonic</td><td>D</td></tr>
+<tr><td>3rd</td><td>Mediant</td><td>Midway between tonic and dominant</td><td>E/E&#9837;</td></tr>
+<tr><td>4th</td><td>Subdominant</td><td>Lower dominant, same interval below tonic dominant is above tonic</td><td>F</td></tr>
+<tr><td>5th</td><td>Dominant</td><td>2nd in importance to the tonic</td><td>G</td></tr>
+<tr><td>6th</td><td>Submediant</td><td>Lower mediant, midway between tonic and subdominant</td><td>A/A&#9837;</td></tr>
+<tr><td>7th</td><td>Leading tone/Subtonic</td><td>Melodically strong affinity for and leads to tonic/One whole step below tonic</td><td>B/B&#9837;</td></tr>
+<tr><td>8th</td><td>Tonic</td><td>Tonal center, note of final resolution</td><td>C'</td></tr>
+</table><br>
+</section>
+
+
+<hr>
+<div align="right">
+<br style="line-height:450%">
+<h5>JAZZ STANDARD CHORD SONG BOOK</h5> Ver.1.04<br>
+<br style="line-height:250%">
+<h5>Powerd by <a title="Clark&#39;s Website" style="font-family:Bookman Old Style, MingLiU"><strong><a href="https://play.google.com/store/apps/developer?id=Clark+%26+Company"><span style="font-size:180%">C</span>lark &amp; <span style="font-size:165%">C</span>ompany</a></strong>&nbsp;</a></h5>
+<br style="line-height:150%">
+
+<a href="https://twitter.com/share" class="twitter-share-button" data-url="https://play.google.com/store/apps/details?id=com.wJazzsongbook" data-text="JAZZ STANDARD CHORD SONG BOOK" >
+Tweet</a>
+<script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id))
+{js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";
+fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script>
+ 
+<div class="fb-like" data-href="https://play.google.com/store/apps/details?id=com.wJazzsongbook" data-layout="standard" data-action="like" data-show-faces="true" data-share="true"></div>
+<div id="fb-root"></div>
+<script>(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "//connect.facebook.net/ja_JP/all.js#xfbml=1";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+</div>
+<br><br><br>
+</div></html>

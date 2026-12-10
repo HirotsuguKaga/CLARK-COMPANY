@@ -1,0 +1,13 @@
+<!--?xml version="1.0" encoding="UTF-8" ?-->
+<widget  xmlns="http://www.w3.org/ns/widgets" xmlns:gap="http://phonegap.com/ns/1.0" widget="" id="ClarkSongBook" version= "2.90" versionCode="290">
+    <name>Song Book</name>
+    <description>Including 10000 songs jazz standard chord charts</description>
+    <author email="calrk0226@gmail.com">Clark and Company</author>
+    <preference name="permissions" value="none"/>
+        <icon src="icon.png" width="72" height="72"/><!-- デフォルト用72px -->
+	<icon gap:density="ldpi" gap:platform="android" src="icon.png" /><!-- android用36px -->
+	<icon gap:density="hdpi" gap:platform="android" src="icon36.png" /><!-- android用36px -->
+	<icon gap:density="mdpi" gap:platform="android" src="icon48.png" /><!-- android用48px -->
+	<gap:splash src="splash.png" gap:platform="android" gap:density="ldpi" />
+	<gap:splash src="splash_h.png" gap:platform="android" gap:density="hdpi" />
+</widget>
