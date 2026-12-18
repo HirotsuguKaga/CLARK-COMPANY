@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="author" content="Clark & Company">
+<meta name="google-extended" content="noindex">
+<meta name="robots" content="noindex, nofollow">
+<meta name="ai-training" content="prohibited">
+<meta name="data-mining" content="opt-out">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>64 Dungeon Delve</title>
+<style>
+  :root {
+    --cols: 5;
+    --rows: 6;
+    --cell: 64px;
+  }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #141824;
+    color: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 8px 10px;
+    user-select: none;
+  }
+
+  /* 上部横一列HUD（ステージ数・LV・HP・鍵・歩数） */
+  .top-hud {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #1e2433;
+    border: 2px solid #475569;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .stage-num {
+    font-weight: 900;
+    font-size: 0.95rem;
+    color: #93c5fd;
+    padding-right: 6px;
+    border-right: 1px solid #334155;
+  }
+  .hud-label {
+    font-weight: 900;
+    font-size: 0.85rem;
+    margin-right: 2px;
+  }
+  .hud-label.lv { color: #38bdf8; }
+  .hud-label.hp { color: #4ade80; }
+
+  .hud-pip {
+    width: 20px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.78rem;
+    border-radius: 3px;
+    background: #0f172a;
+    color: #475569;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .hud-pip.active-lv {
+    background: #0284c7;
+    color: #fff;
+    border-color: #bae6fd;
+    box-shadow: 0 0 6px #38bdf8;
+  }
+  .hud-pip.lit-green {
+    background: #10b981;
+    color: #fff;
+    border-color: #6ee7b7;
+  }
+  .hud-pip.lit-yellow {
+    background: #eab308;
+    color: #0f172a;
+    border-color: #fef08a;
+  }
+  .hud-pip.lit-orange {
+    background: #f97316;
+    color: #fff;
+    border-color: #fdba74;
+  }
+  .hud-pip.lit-red {
+    background: #ef4444;
+    color: #fff;
+    border-color: #fca5a5;
+    box-shadow: 0 0 6px #ef4444;
+  }
+
+  .hud-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 6px;
+    border-left: 1px solid #334155;
+    font-size: 0.9rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  /* 盤面コンテナ */
+  .board-scroll {
+    max-width: 100%;
+    max-height: calc(100vh - 142px);
+    overflow: auto;
+    border: 3px solid #475569;
+    border-radius: 6px;
+    background: #1e293b;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  }
+  .stage-wrap {
+    position: relative;
+    width: calc(var(--cols) * var(--cell));
+    height: calc(var(--rows) * var(--cell));
+    flex-shrink: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--cell));
+    grid-template-rows: repeat(var(--rows), var(--cell));
+  }
+  .cell {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--cell);
+    height: var(--cell);
+    border: 1px solid rgba(15, 23, 42, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--cell) * 0.54);
+    background-color: #7c9099;
+    background-image: url("img/floor.png");
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+    overflow: hidden;
+  }
+  .cell.wall {
+    background-color: #8f4343;
+    background-image: url("img/wall.png");
+    border-color: #522121;
+  }
+  .cell.crumbled {
+    background-color: #090c12;
+    background-image: url("img/crumbled.png");
+    border-color: #1e293b;
+    opacity: 0.92;
+  }
+  .cell.poison { background-color: #6b21a8; }
+  .cell.lava   { background-color: #dc2626; }
+
+  .cell img,
+  .hero img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  /* レベル文字サイズ維持（15px固定） */
+  .val-tag {
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.05;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.76);
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: 0 1px 2px #000;
+  }
+  .val-monster { color: #fde047; }
+  .val-heal    { color: #4ade80; }
+  .val-dmg     { color: #f472b6; }
+
+  /* 主人公コマ */
+  .hero {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--cell);
+    height: var(--cell);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--cell) * 0.62);
+    pointer-events: none;
+    transition: transform 0.12s ease-out;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+  }
+  .hero-badge {
+    position: absolute;
+    inset: 2px;
+    border: 3px solid #38bdf8;
+    border-radius: 6px;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    pointer-events: none;
+  }
+
+  /* オーバーレイ共通 */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    background: rgba(10, 15, 28, 0.88);
+    backdrop-filter: blur(2px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .overlay.clickable { cursor: pointer; }
+  .overlay-title {
+    font-size: clamp(1.25rem, 4vw, 2.05rem);
+    font-weight: 900;
+    color: #ffd166;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+    transform: scale(0.84);
+    transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .overlay.show .overlay-title { transform: scale(1); }
+  .overlay.gameover .overlay-title { color: #f87171; }
+  .overlay.warning .overlay-title { color: #fb923c; }
+  .overlay.allclear .overlay-title { color: #fde047; }
+
+  .overlay-sub {
+    margin-top: 10px;
+    font-size: clamp(0.88rem, 2.5vw, 1.08rem);
+    font-weight: bold;
+    color: #e2e8f0;
+    line-height: 1.6;
+  }
+  .overlay-next {
+    margin-top: 18px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    background: #2a9d8f;
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: bold;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .overlay.warning .overlay-next { background: #ea580c; }
+  .overlay.allclear .overlay-next { background: #d97706; }
+
+  .overlay-next.show {
+    opacity: 1;
+    transform: translateY(0);
+    animation: pulse-btn 1.4s infinite 0.4s;
+  }
+  .overlay-btns {
+    margin-top: 18px;
+    display: flex;
+    gap: 12px;
+  }
+  @keyframes pulse-btn {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.18); }
+  }
+
+  /* 下部コンパクト操作バー */
+  #msg {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    min-height: 1.3em;
+    text-align: center;
+  }
+  .bottom-controls {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .dpad-inline {
+    display: flex;
+    gap: 4px;
+  }
+  button {
+    font-size: 0.95rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    background: #334155;
+    color: #fff;
+    cursor: pointer;
+    padding: 7px 13px;
+  }
+  button:active { background: #64748b; }
+  .act-btn {
+    background: #1e293b;
+    border: 1px solid #475569;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-hud">
+  <div class="stage-num" id="stageInfo">1 / 14</div>
+  <div class="hud-group" id="lvRow"></div>
+  <div class="hud-group" id="hpRow"></div>
+  <div class="hud-meta">
+    <span>🔑<span id="keyCount">0</span></span>
+    <span>🐾<span id="steps">0</span></span>
+  </div>
+</div>
+
+<div class="board-scroll" id="boardScroll">
+  <div class="stage-wrap" id="stageWrap">
+    <div class="grid" id="grid"></div>
+    <div class="hero" id="hero"><div class="hero-badge"></div></div>
+
+    <div class="overlay" id="clearOverlay" onclick="onClearClick()">
+      <div class="overlay-title" id="clearTitle">🎉 クリア！ 🎉</div>
+      <div class="overlay-sub" id="clearSub"></div>
+      <div class="overlay-next" id="clearNext">次に進む（キーを押す）</div>
+    </div>
+
+    <div class="overlay warning" id="warnOverlay" onclick="onWarnClick()">
+      <div class="overlay-title">⚠️ 警告！</div>
+      <div class="overlay-sub">ここからは通過した床が<br>崩落します</div>
+      <div class="overlay-next" id="warnNext">ゲームを開始する（キーを押す）</div>
+    </div>
+
+    <div class="overlay gameover" id="overOverlay">
+      <div class="overlay-title">💀 GAME OVER</div>
+      <div class="overlay-sub">HPが0になりました</div>
+      <div class="overlay-btns">
+        <button onclick="undo()" style="padding:10px 18px; background:#0284c7;">1手戻す (Z)</button>
+        <button onclick="resetStage()" style="padding:10px 18px; background:#475569;">やり直す (R)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="msg">自分以上のLVの敵を倒すとLV+1。レベル差がダメージになります。</div>
+
+<div class="bottom-controls">
+  <div class="dpad-inline">
+    <button onclick="step(-1,0)">←</button>
+    <button onclick="step(0,-1)">↑</button>
+    <button onclick="step(0,1)">↓</button>
+    <button onclick="step(1,0)">→</button>
+  </div>
+  <button class="act-btn" onclick="undo()">1手戻す (Z)</button>
+  <button class="act-btn" onclick="resetStage()">やり直す (R)</button>
+</div>
+
+<script>
+const ASSETS = {
+  wall:     { src: "img/wall.png",        fallback: "🧱" },
+  crumbled: { src: "img/crumbled.png",    fallback: "⬛" },
+  st:       { src: "img/stairs_up.png",   fallback: "🔼" },
+  gl:       { src: "img/stairs_down.png", fallback: "🏁" },
+  hero:     { src: "img/hero.png",        fallback: "🛡️" },
+  ky:       { src: "img/key.png",         fallback: "🔑" },
+  dr:       { src: "img/door.png",        fallback: "🚪" },
+  poison:   { src: "img/poison.png",      fallback: "🟣" },
+  lava:     { src: "img/lava.png",        fallback: "🔥" },
+  potion:   { src: "img/potion.png",      fallback: "🧪" },
+  M1:       { src: "img/m1.png",          fallback: "💧" },
+  M2:       { src: "img/m2.png",          fallback: "👺" },
+  M3:       { src: "img/m3.png",          fallback: "🧟" },
+  M4:       { src: "img/m4.png",          fallback: "🦇" },
+  M5:       { src: "img/m5.png",          fallback: "🐂" },
+  M6:       { src: "img/m6.png",          fallback: "🗿" },
+  M7:       { src: "img/m7.png",          fallback: "💀" },
+  M8:       { src: "img/m8.png",          fallback: "😈" },
+  M9:       { src: "img/m9.png",          fallback: "🐉" }
+};
+
+// 全14ステージ（通常7面 ＋ 崩落7面）
+const STAGES = [
+  // Stage 1: 通常① 柱のある小部屋（毒・溶岩ゼロ）
+  {
+    crumble: false,
+    map: [
+      "## ## ## ## ##",
+      "## ST .. M1 ##",
+      "## .. ## .. ##",
+      "## M3 .. M3 ##",
+      "## .. M5 GL ##",
+      "## ## ## ## ##"
+    ]
+  },
+  // Stage 2: 通常② 2部屋と回復（毒・溶岩ゼロ）
+  {
+    crumble: false,
+    map: [
+      "## ## ## ## ## ## ##",
+      "## ST .. .. M1 .. ##",
+      "## .. ## ## ## .. ##",
+      "## M2 .. .. .. M3 ##",
+      "## ## ## M7 ## ## ##",
+      "## ## GL .. ## ## ##",
+      "## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 3: 通常③ 4部屋と鍵扉の選択（毒・溶岩ゼロ）
+  {
+    crumble: false,
+    map: [
+      "## ## ## ## ## ## ## ## ##",
+      "## ST .. .. M1 .. .. KY ##",
+      "## .. ## ## ## .. ## ## ##",
+      "## .. M2 .. .. .. DR +3 ##",
+      "## ## ## ## DR ## ## ## ##",
+      "## M3 .. .. .. .. M6 .. ##",
+      "## DR ## ## ## ## ## .. ##",
+      "## M6 .. GL ## KY .. .. ##",
+      "## ## ## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 4: 通常④ 部屋巡りの順序と格上突破（毒・溶岩ゼロ）
+  {
+    crumble: false,
+    map: [
+      "## ## ## ## ## ## ## ## ##",
+      "## ST M1 .. .. .. M2 .. ##",
+      "## .. ## ## ## ## .. ## ##",
+      "## +2 M3 .. ## M3 M4 KY ##",
+      "## ## ## .. ## ## ## ## ##",
+      "## .. .. .. DR .. .. M6 ##",
+      "## ## ## ## ## ## M7 ## ##",
+      "## GL M9 .. .. M8 .. .. ##",
+      "## ## ## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 5: 通常⑤ 環状迷宮（高難度化：+4のタイミング厳密・HP1生還）
+  {
+    crumble: false,
+    map: [
+      "## ## ## ## ## ## ## ## ## ## ##",
+      "## ST .. M1 .. ## .. M4 .. KY ##",
+      "## .. ## ## .. ## .. ## ## .. ##",
+      "## M2 .. +4 .. .. .. M3 .. .. ##",
+      "## ## .. ## ## .. ## ## ## .. ##",
+      "## M3 .. .. .. .. .. .. DR .. ##",
+      "## ## ## ## ## ## ## .. ## ## ##",
+      "## ## ## .. M8 .. M7 .. .. .. ##",
+      "## ## ## .. ## ## ## ## ## ## ##",
+      "## GL M9 -2 .. .. ## ## ## ## ##",
+      "## ## ## ## ## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 6: 通常⑥ 9区画の王道ダンジョン（高難度化：全部屋踏破でHP1生還）
+  {
+    crumble: false,
+    map: [
+      "## ## ## ## ## ## ## ## ## ## ## ## ##",
+      "## ST .. M1 ## M3 .. .. ## .. .. KY ##",
+      "## .. ## .. .. .. ## .. .. .. ## .. ##",
+      "## .. .. M2 ## .. .. .. ## .. M4 .. ##",
+      "## ## DR ## ## ## M4 ## ## ## .. ## ##",
+      "## .. .. .. ## .. M5 .. ## .. -1 .. ##",
+      "## M7 ## .. DR .. .. .. .. .. KY .. ##",
+      "## .. .. .. ## .. .. .. ## +1 .. M5 ##",
+      "## ## .. ## ## ## DR ## ## ## ## ## ##",
+      "## .. .. .. ## .. .. .. ## .. .. .. ##",
+      "## .. M8 .. .. .. M6 -1 DR M9 .. .. ##",
+      "## ## ## .. ## .. .. .. ## .. .. GL ##",
+      "## ## ## ## ## ## ## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 7: 通常⑦ 8つの小部屋・大迷宮（高難度化：時計回り＋南ルート必須でHP1生還）
+  {
+    crumble: false,
+    map: [
+      "## ## ## ## ## ## ## ## ## ## ## ## ## ## ##",
+      "## ST .. M1 .. ## -1 .. M3 .. .. .. .. .. ##",
+      "## .. ## ## .. ## .. ## ## ## ## .. ## +2 ##",
+      "## .. .. .. M2 .. .. ## .. .. .. .. KY .. ##",
+      "## ## .. ## ## ## .. .. .. M4 ## ## DR ## ##",
+      "## ## DR ## ## ## ## M5 ## ## ## ## .. ## ##",
+      "## ## .. .. .. ## .. .. .. ## -2 -1 M6 .. ##",
+      "## ## ## ## M8 ## .. .. .. .. .. ## ## +4 ##",
+      "## .. .. .. .. ## .. .. .. ## .. -1 KY .. ##",
+      "## ## .. ## ## ## ## ## ## ## ## ## ## ## ##",
+      "## .. .. -2 -2 .. .. ## .. .. .. .. ## ## ##",
+      "## .. ## ## ## .. ## ## .. ## .. ## ## ## ##",
+      "## .. .. .. ## .. .. DR .. .. .. M9 .. GL ##",
+      "## ## ## -1 .. -2 .. ## .. ## .. ## ## ## ##",
+      "## ## ## ## ## ## ## ## ## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 8: 崩落入門① 戻れない小部屋（警告表示・毒溶岩ゼロ）
+  {
+    crumble: true,
+    showWarning: true,
+    map: [
+      "## ## ## ## ## ##",
+      "## ST .. M1 .. ##",
+      "## .. ## ## .. ##",
+      "## M3 .. M2 .. ##",
+      "## .. M6 .. GL ##",
+      "## ## ## ## ## ##"
+    ]
+  },
+  // Stage 9: 崩落入門② 4本柱の大広間（毒溶岩ゼロ）
+  {
+    crumble: true,
+    map: [
+      "## ## ## ## ## ## ##",
+      "## ST .. .. M1 .. ##",
+      "## .. ## .. ## .. ##",
+      "## M3 .. M2 .. +2 ##",
+      "## .. ## .. ## ## ##",
+      "## M4 .. .. M9 GL ##",
+      "## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 10: 崩落初級③ 扉の前を崩さない（修正版・一筆書きでHP1生還・毒溶岩ゼロ）
+  {
+    crumble: true,
+    map: [
+      "## ## ## ## ## ## ## ## ##",
+      "## ST .. M1 .. .. .. KY ##",
+      "## .. ## ## ## .. ## .. ##",
+      "## .. .. M2 .. DR .. .. ##",
+      "## ## .. ## ## .. ## ## ##",
+      "## M3 .. .. .. .. ## ## ##",
+      "## .. ## ## ## .. ## ## ##",
+      "## M4 .. M5 .. M8 M9 GL ##",
+      "## ## ## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 11: 崩落中級④ 3部屋と2通りの終盤（溶岩1マスのみ）
+  {
+    crumble: true,
+    map: [
+      "## ## ## ## ## ## ## ## ## ## ##",
+      "## ST .. M1 .. ## .. .. M4 .. ##",
+      "## .. ## ## .. ## .. ## ## .. ##",
+      "## M2 .. +1 .. .. .. M3 .. .. ##",
+      "## .. ## ## ## .. ## ## ## .. ##",
+      "## .. .. M3 .. .. .. .. DR KY ##",
+      "## ## ## ## ## ## ## M5 ## ## ##",
+      "## ## ## ## ## ## .. .. .. .. ##",
+      "## ## ## ## ## ## .. ## ## M6 ##",
+      "## GL M9 -2 M8 .. M7 .. .. .. ##",
+      "## ## ## ## ## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 12: 崩落上級⑤ 鍵の節約とループ部屋（毒2・溶岩1）
+  {
+    crumble: true,
+    map: [
+      "## ## ## ## ## ## ## ## ## ## ## ## ##",
+      "## ST .. M1 .. ## .. M3 .. -1 .. KY ##",
+      "## .. ## ## .. ## .. ## ## .. ## .. ##",
+      "## .. .. .. M2 +1 .. .. .. .. M4 .. ##",
+      "## ## ## ## ## ## ## ## ## ## .. ## ##",
+      "## .. .. +3 .. DR .. .. M5 .. .. .. ##",
+      "## .. ## ## .. ## ## .. ## ## ## ## ##",
+      "## M8 .. .. .. ## ## .. M6 -1 KY .. ##",
+      "## .. ## ## .. ## ## ## ## ## .. ## ##",
+      "## .. M7 .. .. .. .. .. .. .. .. ## ##",
+      "## ## ## DR ## ## ## ## ## ## ## ## ##",
+      "## GL M9 -2 ## ## ## ## ## ## ## ## ##",
+      "## ## ## ## ## ## ## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 13: 崩落上級⑥ 消耗の一筆書き（毒溶岩ゼロ・M9修正済み）
+  {
+    crumble: true,
+    map: [
+      "## ## ## ## ## ## ## ## ## ## ## ## ## ## ##",
+      "## ST .. M1 .. ## .. .. M3 .. .. .. .. .. ##",
+      "## .. ## ## .. ## .. ## ## ## .. ## ## .. ##",
+      "## .. M2 .. +1 .. .. .. .. .. .. .. .. .. ##",
+      "## ## .. .. .. ## .. ## .. ## .. ## ## .. ##",
+      "## ## ## ## .. .. .. ## .. ## .. .. .. .. ##",
+      "## ## ## ## ## ## .. .. .. ## ## ## ## .. ##",
+      "## .. .. +3 .. .. .. ## .. .. .. .. .. .. ##",
+      "## .. ## .. ## .. ## ## ## ## ## ## ## ## ##",
+      "## .. ## M6 .. .. ## .. .. .. M8 .. ## GL ##",
+      "## .. ## ## ## .. ## .. ## ## .. ## ## .. ##",
+      "## M7 .. .. .. .. ## .. .. ## .. .. .. M9 ##",
+      "## .. ## ## ## .. ## ## .. ## ## ## ## .. ##",
+      "## .. .. .. .. .. .. .. .. .. .. .. .. .. ##",
+      "## ## ## ## ## ## ## ## ## ## ## ## ## ## ##"
+    ]
+  },
+  // Stage 14: 崩落最終⑦ 魔王の玉座（毒溶岩最小限版）
+  {
+    crumble: true,
+    map: [
+      "## ## ## ## ## ## ## ## ## ## ## ## ## ## ##",
+      "## ST M1 +1 .. M3 ## .. .. .. M5 .. KY .. ##",
+      "## ## .. .. ## -1 ## .. ## ## ## ## ## .. ##",
+      "## .. +4 .. .. .. ## .. ## ## ## ## ## .. ##",
+      "## .. ## ## ## ## ## .. ## ## ## ## .. .. ##",
+      "## M4 .. .. .. .. .. .. .. .. .. .. .. ## ##",
+      "## ## ## ## ## ## ## ## ## ## ## DR ## ## ##",
+      "## GL ## ## .. .. DR .. .. KY M6 .. ## ## ##",
+      "## M9 ## ## .. ## ## .. ## ## ## ## ## ## ##",
+      "## -2 ## +3 .. M8 ## -1 M7 .. .. .. ## ## ##",
+      "## -2 ## .. ## -2 ## ## ## ## ## .. ## ## ##",
+      "## .. DR .. .. .. ## .. .. +3 .. .. ## ## ##",
+      "## ## ## ## ## .. ## .. ## ## ## ## ## ## ##",
+      "## ## ## ## ## .. .. .. ## ## ## ## ## ## ##",
+      "## ## ## ## ## ## ## ## ## ## ## ## ## ## ##"
+    ]
+  }
+];
+
+let currentStage = 0;
+let rows = 0, cols = 0;
+let grid = [];
+let cellEls = [];
+let lvPips = [];
+let hpPips = [];
+const assetCache = {};
+
+let player = { x: 1, y: 1 };
+let lv = 1, hp = 5, keys = 0, steps = 0;
+const MAX_HP = 8;
+
+let history = [];
+let cleared = false;
+let gameOver = false;
+let canAdvance = false;
+let warningActive = false;
+let canDismissWarning = false;
+let overlayTimer = null;
+let warningShownForCrumble = false;
+
+function applyGraphic(el, assetKey, tagText, tagClass) {
+  el.textContent = "";
+  const asset = ASSETS[assetKey];
+  if (asset) {
+    const status = assetCache[assetKey];
+    if (status === "fallback") {
+      el.textContent = asset.fallback;
+    } else {
+      const img = document.createElement("img");
+      img.src = asset.src;
+      img.alt = asset.fallback;
+      img.onload = () => { assetCache[assetKey] = "img"; };
+      img.onerror = () => {
+        assetCache[assetKey] = "fallback";
+        img.remove();
+        el.insertAdjacentText("afterbegin", asset.fallback);
+      };
+      el.appendChild(img);
+    }
+  }
+  if (tagText) {
+    const tag = document.createElement("span");
+    tag.className = `val-tag ${tagClass || ""}`;
+    tag.textContent = tagText;
+    el.appendChild(tag);
+  }
+}
+
+function initHUD() {
+  const lvRow = document.getElementById("lvRow");
+  lvRow.innerHTML = `<span class="hud-label lv">LV</span>`;
+  lvPips = [];
+  for (let i = 1; i <= 9; i++) {
+    const pip = document.createElement("div");
+    pip.className = "hud-pip";
+    pip.textContent = i;
+    lvRow.appendChild(pip);
+    lvPips[i] = pip;
+  }
+
+  const hpRow = document.getElementById("hpRow");
+  hpRow.innerHTML = `<span class="hud-label hp">HP</span>`;
+  hpPips = [];
+  for (let i = 1; i <= 8; i++) {
+    const pip = document.createElement("div");
+    pip.className = "hud-pip";
+    pip.textContent = i;
+    hpRow.appendChild(pip);
+    hpPips[i] = pip;
+  }
+}
+
+function hideOverlays() {
+  if (overlayTimer) {
+    clearTimeout(overlayTimer);
+    overlayTimer = null;
+  }
+  canAdvance = false;
+  warningActive = false;
+  canDismissWarning = false;
+
+  const co = document.getElementById("clearOverlay");
+  co.classList.remove("show", "clickable", "allclear");
+  document.getElementById("clearNext").classList.remove("show");
+
+  const wo = document.getElementById("warnOverlay");
+  wo.classList.remove("show", "clickable");
+  document.getElementById("warnNext").classList.remove("show");
+
+  document.getElementById("overOverlay").classList.remove("show");
+}
+
+function updateCell(x, y) {
+  const cell = cellEls[y][x];
+  const token = grid[y][x];
+  cell.className = "cell";
+  cell.textContent = "";
+
+  if (token === "##") {
+    cell.classList.add("wall");
+    applyGraphic(cell, "wall");
+  } else if (token === "CR") {
+    cell.classList.add("crumbled");
+    applyGraphic(cell, "crumbled");
+  } else if (token === "ST") {
+    applyGraphic(cell, "st");
+  } else if (token === "GL") {
+    applyGraphic(cell, "gl");
+  } else if (token === "KY") {
+    applyGraphic(cell, "ky");
+  } else if (token === "DR") {
+    applyGraphic(cell, "dr");
+  } else if (token === "-1") {
+    cell.classList.add("poison");
+    applyGraphic(cell, "poison", "HP-1", "val-dmg");
+  } else if (token === "-2") {
+    cell.classList.add("lava");
+    applyGraphic(cell, "lava", "HP-2", "val-dmg");
+  } else if (token.startsWith("+")) {
+    applyGraphic(cell, "potion", `HP${token}`, "val-heal");
+  } else if (token.startsWith("M")) {
+    const mLv = token.slice(1);
+    applyGraphic(cell, token, `LV${mLv}`, "val-monster");
+  }
+}
+
+function centerHeroInView(instant = false) {
+  const scroller = document.getElementById("boardScroll");
+  const cellSize = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cell")) || 51;
+
+  const heroCenterY = (player.y + 0.5) * cellSize;
+  const heroCenterX = (player.x + 0.5) * cellSize;
+
+  const viewH = scroller.clientHeight;
+  const viewW = scroller.clientWidth;
+
+  const maxTop = Math.max(0, scroller.scrollHeight - viewH);
+  const maxLeft = Math.max(0, scroller.scrollWidth - viewW);
+
+  const targetTop = Math.max(0, Math.min(maxTop, heroCenterY - viewH / 2));
+  const targetLeft = Math.max(0, Math.min(maxLeft, heroCenterX - viewW / 2));
+
+  scroller.scrollTo({
+    top: targetTop,
+    left: targetLeft,
+    behavior: instant ? "auto" : "smooth"
+  });
+}
+
+function updateHeroPos(instant = false) {
+  const heroEl = document.getElementById("hero");
+  if (instant) heroEl.style.transition = "none";
+  heroEl.style.transform = `translate(${player.x * 100}%, ${player.y * 100}%)`;
+  if (instant) {
+    heroEl.offsetWidth;
+    heroEl.style.transition = "";
+  }
+  centerHeroInView(instant);
+}
+
+function loadStage(idx) {
+  hideOverlays();
+  currentStage = idx;
+
+  const st = STAGES[idx];
+  grid = st.map.map(rowStr => rowStr.trim().split(/\s+/));
+  rows = grid.length;
+  cols = grid[0].length;
+
+  const root = document.documentElement;
+  root.style.setProperty("--cols", cols);
+  root.style.setProperty("--rows", rows);
+
+  document.getElementById("stageInfo").textContent = `${idx + 1} / ${STAGES.length}`;
+
+  const gridEl = document.getElementById("grid");
+  gridEl.innerHTML = "";
+  cellEls = [];
+
+  for (let y = 0; y < rows; y++) {
+    const rowEls = [];
+    for (let x = 0; x < cols; x++) {
+      if (grid[y][x] === "ST") player = { x, y };
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      gridEl.appendChild(cell);
+      rowEls.push(cell);
+    }
+    cellEls.push(rowEls);
+  }
+
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      updateCell(x, y);
+    }
+  }
+
+  lv = 1;
+  hp = 5;
+  keys = 0;
+  steps = 0;
+  history = [];
+  cleared = false;
+  gameOver = false;
+
+  const heroEl = document.getElementById("hero");
+  applyGraphic(heroEl, "hero");
+  const frame = document.createElement("div");
+  frame.className = "hero-badge";
+  heroEl.appendChild(frame);
+  updateHeroPos(true);
+
+  document.getElementById("msg").textContent = st.crumble
+    ? "通った床は崩れて二度と戻れません！"
+    : "レベル差がダメージ。自分以上のLVの敵を倒すとLV+1。";
+
+  renderHUD();
+
+  if (st.showWarning && !warningShownForCrumble) {
+    warningShownForCrumble = true;
+    warningActive = true;
+    const warnEl = document.getElementById("warnOverlay");
+    warnEl.classList.add("show");
+
+    overlayTimer = setTimeout(() => {
+      document.getElementById("warnNext").classList.add("show");
+      warnEl.classList.add("clickable");
+      canDismissWarning = true;
+    }, 600);
+  }
+}
+
+function dismissWarning() {
+  if (!warningActive || !canDismissWarning) return;
+  hideOverlays();
+}
+
+function onWarnClick() {
+  dismissWarning();
+}
+
+function resetStage() {
+  loadStage(currentStage);
+}
+
+function nextStage() {
+  if (currentStage + 1 < STAGES.length) {
+    loadStage(currentStage + 1);
+  } else {
+    warningShownForCrumble = false;
+    loadStage(0);
+  }
+}
+
+function onClearClick() {
+  if (cleared && canAdvance) {
+    nextStage();
+  }
+}
+
+function renderHUD() {
+  document.getElementById("keyCount").textContent = keys;
+  document.getElementById("steps").textContent = steps;
+
+  for (let i = 1; i <= 9; i++) {
+    lvPips[i].className = "hud-pip" + (i === lv ? " active-lv" : "");
+  }
+
+  let hpColor = "";
+  if (hp >= 5) hpColor = "lit-green";
+  else if (hp === 4) hpColor = "lit-yellow";
+  else if (hp === 3 || hp === 2) hpColor = "lit-orange";
+  else if (hp === 1) hpColor = "lit-red";
+
+  for (let i = 1; i <= 8; i++) {
+    hpPips[i].className = "hud-pip" + (i <= hp ? ` ${hpColor}` : "");
+  }
+}
+
+function saveSnapshot() {
+  history.push({
+    grid: grid.map(row => [...row]),
+    player: { ...player },
+    lv, hp, keys, steps
+  });
+}
+
+function step(dx, dy) {
+  if (cleared || gameOver || warningActive) return;
+
+  const nx = player.x + dx;
+  const ny = player.y + dy;
+  if (ny < 0 || ny >= rows || nx < 0 || nx >= cols) return;
+
+  const target = grid[ny][nx];
+  if (target === "##" || target === "CR") return;
+  if (target === "DR" && keys <= 0) {
+    document.getElementById("msg").textContent = "🔒 鍵がありません";
+    return;
+  }
+
+  saveSnapshot();
+
+  const prevX = player.x;
+  const prevY = player.y;
+  let needUpdatePrev = false;
+  let needUpdateCurr = false;
+
+  if (STAGES[currentStage].crumble) {
+    grid[prevY][prevX] = "CR";
+    needUpdatePrev = true;
+  }
+
+  player = { x: nx, y: ny };
+  steps++;
+
+  let statusText = "";
+
+  if (target === "DR") {
+    keys--;
+    grid[ny][nx] = "..";
+    needUpdateCurr = true;
+    statusText = "🔓 扉を開けた！";
+  } else if (target === "KY") {
+    keys++;
+    grid[ny][nx] = "..";
+    needUpdateCurr = true;
+    statusText = "🔑 鍵を手に入れた！";
+  } else if (target.startsWith("+")) {
+    const heal = parseInt(target.slice(1), 10);
+    const before = hp;
+    hp = Math.min(MAX_HP, hp + heal);
+    grid[ny][nx] = "..";
+    needUpdateCurr = true;
+    statusText = (before + heal > MAX_HP)
+      ? `🧪 HPが ${hp} に回復（最大値）`
+      : `🧪 HPが ${heal} 回復した！`;
+  } else if (target === "-1" || target === "-2") {
+    const dmg = Math.abs(parseInt(target, 10));
+    hp = Math.max(0, hp - dmg);
+    statusText = `⚠️ 地形ダメージ -${dmg}！`;
+  } else if (target.startsWith("M")) {
+    const enemyLv = parseInt(target.slice(1), 10);
+    const dmg = Math.max(0, enemyLv - lv);
+    hp = Math.max(0, hp - dmg);
+    if (hp > 0) {
+      if (enemyLv >= lv && lv < 9) {
+        lv++;
+        statusText = `⚔️ LV${enemyLv}を撃破！（ダメージ${dmg} → LV${lv}にアップ！）`;
+      } else {
+        statusText = `⚔️ LV${enemyLv}を撃破！`;
+      }
+      grid[ny][nx] = "..";
+      needUpdateCurr = true;
+    } else {
+      statusText = `💀 LV${enemyLv}に敗北した…`;
+    }
+  } else if (target === "GL") {
+    statusText = "🏁 出口に到達！";
+  }
+
+  if (statusText) {
+    document.getElementById("msg").textContent = statusText;
+  }
+
+  if (needUpdatePrev) updateCell(prevX, prevY);
+  if (needUpdateCurr) updateCell(nx, ny);
+  updateHeroPos(false);
+  renderHUD();
+
+  if (hp <= 0) {
+    gameOver = true;
+    document.getElementById("overOverlay").classList.add("show");
+    return;
+  }
+
+  if (target === "GL") {
+    cleared = true;
+    const isLast = (currentStage + 1 >= STAGES.length);
+    const overlay = document.getElementById("clearOverlay");
+
+    if (isLast) {
+      overlay.classList.add("allclear");
+      document.getElementById("clearTitle").textContent = "🏆 CONGRATULATIONS! 🎉";
+      document.getElementById("clearSub").innerHTML =
+        `🎊 全${STAGES.length}ステージ制覇！ 🎊<br><img src="img/hero.png"><br>` +
+        `あなたはすべての迷宮を攻略しました！<br>` +
+        `<span style="font-size:0.9em; color:#fde047;">（最終結果：HP ${hp} / LV ${lv} / ${steps}歩）</span>`;
+      document.getElementById("clearNext").textContent = "最初から（キーを押す）";
+      document.getElementById("msg").textContent = `🏆 全${STAGES.length}ステージ完全攻略おめでとうございます！！`;
+    } else {
+      document.getElementById("clearTitle").textContent = "🎉 クリア！ 🎉";
+      document.getElementById("clearSub").textContent =
+        `Stage ${currentStage + 1} / ${STAGES.length}（HP ${hp} / LV ${lv} / ${steps}歩）`;
+      document.getElementById("clearNext").textContent = "次に進む（キーを押す）";
+    }
+
+    overlay.classList.add("show");
+
+    overlayTimer = setTimeout(() => {
+      document.getElementById("clearNext").classList.add("show");
+      overlay.classList.add("clickable");
+      canAdvance = true;
+    }, 800);
+  }
+}
+
+function undo() {
+  if (history.length === 0 || cleared || warningActive) return;
+  hideOverlays();
+  const prev = history.pop();
+  const oldGrid = grid;
+  grid = prev.grid;
+  player = prev.player;
+  lv = prev.lv;
+  hp = prev.hp;
+  keys = prev.keys;
+  steps = prev.steps;
+  gameOver = false;
+
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (oldGrid[y][x] !== grid[y][x]) {
+        updateCell(x, y);
+      }
+    }
+  }
+
+  document.getElementById("msg").textContent = "↩️ 1手戻しました";
+  updateHeroPos(false);
+  renderHUD();
+}
+
+window.addEventListener("keydown", e => {
+  if (warningActive) {
+    if (e.repeat || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+    if (canDismissWarning) {
+      e.preventDefault();
+      dismissWarning();
+    }
+    return;
+  }
+
+  if (cleared) {
+    if (e.repeat || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+    if (canAdvance) {
+      e.preventDefault();
+      nextStage();
+    }
+    return;
+  }
+
+  if (e.key === "z" || e.key === "Z") { e.preventDefault(); undo(); return; }
+  if (e.key === "r" || e.key === "R") { e.preventDefault(); resetStage(); return; }
+  if (gameOver) return;
+
+  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); step(0, -1); }
+  if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); step(0, 1); }
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); step(-1, 0); }
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); step(1, 0); }
+});
+
+initHUD();
+loadStage(0);
+</script>
+</body>
+</html>
