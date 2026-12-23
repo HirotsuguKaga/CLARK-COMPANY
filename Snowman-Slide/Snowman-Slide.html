@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<meta name="author" content="Clark & Company">
+<meta name="google-extended" content="noindex">
+<meta name="robots" content="noindex, nofollow">
+<meta name="ai-training" content="prohibited">
+<meta name="data-mining" content="opt-out">
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snowman Slide</title>
+<style>
+  :root {
+    --cols: 6;
+    --rows: 6;
+    --cell: 64px;
+  }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #1b263b;
+    color: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 16px;
+    user-select: none;
+  }
+  h1 {
+    font-size: 1.35rem;
+    margin: 0 0 10px;
+  }
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+    font-weight: bold;
+  }
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .stage-num {
+    color: #93c5fd;
+  }
+
+  .board-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 4px;
+  }
+  .stage-wrap {
+    position: relative;
+    width: calc(var(--cols) * var(--cell));
+    height: calc(var(--rows) * var(--cell));
+    border: 4px solid #415a77;
+    border-radius: 8px;
+    background: #e6f4fa;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+  .bg-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--cell));
+    grid-template-rows: repeat(var(--rows), var(--cell));
+  }
+  .bg-cell {
+    box-sizing: border-box;
+    width: var(--cell);
+    height: var(--cell);
+    border: 1px solid rgba(184, 216, 232, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    line-height: 1;
+  }
+  .bg-cell.wall {
+    background: #cfe6f2;
+  }
+  .bg-cell:not(.wall) {
+    background-image: url("img/floor.png");
+    background-size: 64px 64px;
+    image-rendering: pixelated;
+  }
+  .entity {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--cell);
+    height: var(--cell);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    line-height: 1;
+    pointer-events: none;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+  }
+  .entity.player {
+    z-index: 10;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
+  }
+  .entity.snowman { 
+    transition-timing-function: ease-out, ease;
+    z-index: 5; 
+  }
+  .entity.present { z-index: 3; }
+
+  .bg-cell img,
+  .entity img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+  .clear-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(15, 23, 42, 0.84);
+    backdrop-filter: blur(2px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .clear-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .clear-overlay.clickable {
+    cursor: pointer;
+  }
+  .clear-title {
+    font-size: clamp(1.25rem, 4vw, 1.85rem);
+    font-weight: 900;
+    color: #ffd166;
+    text-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+    transform: scale(0.8);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .clear-overlay.allclear .clear-title {
+    color: #fde047;
+  }
+  .clear-overlay.show .clear-title {
+    transform: scale(1);
+  }
+  .clear-sub {
+    margin-top: 8px;
+    font-size: clamp(0.85rem, 2.5vw, 1.02rem);
+    font-weight: bold;
+    color: #e0fbfc;
+    line-height: 1.55;
+  }
+  .clear-next {
+    margin-top: 18px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    background: #2a9d8f;
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .clear-overlay.allclear .clear-next {
+    background: #d97706;
+  }
+  .clear-next.show {
+    opacity: 1;
+    transform: translateY(0);
+    animation: blink-soft 1.4s infinite 0.4s;
+  }
+  @keyframes blink-soft {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.18); }
+  }
+
+  .controls {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 6px;
+  }
+  button {
+    font-size: 1.1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    background: #415a77;
+    color: #fff;
+    cursor: pointer;
+  }
+  button:active { background: #778da9; }
+  .actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+  }
+  .actions button {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    background: #2b4162;
+  }
+</style>
+</head>
+<body>
+
+<h1>❄️ Snowman Slide ❄️</h1>
+
+<div class="status-bar">
+  <div class="status-item stage-num">
+    <span>Stage <span id="stageInfo">1 / 10</span></span>
+  </div>
+  <div class="status-item">
+    <span>🎁: <span id="presents">0 / 0</span></span>
+  </div>
+</div>
+
+<div class="board-scroll">
+  <div class="stage-wrap" id="stageWrap">
+    <div class="bg-grid" id="bgGrid"></div>
+
+    <div class="clear-overlay" id="clearOverlay" onclick="onOverlayClick()">
+      <div class="clear-title" id="clearTitle">🎉 クリア！ 🎉</div>
+      <div class="clear-sub" id="clearSub"></div>
+      <div class="clear-next" id="clearNext">次に進む（キーを押す）</div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div></div>
+  <button onclick="move(0,-1)">↑</button>
+  <div></div>
+  <button onclick="move(-1,0)">←</button>
+  <button onclick="move(0,1)">↓</button>
+  <button onclick="move(1,0)">→</button>
+</div>
+
+<div class="actions">
+  <button onclick="undo()">1手戻す (Z)</button>
+  <button onclick="resetStage()">やり直す (R)</button>
+  <button id="muteBtn" onclick="toggleMute()">🔊 音: ON</button>
+</div>
+
+<div class="actions">　<br>
+🎅は障害物（🌳、⛄）にぶつかるまで進みます。<br>
+🎅にぶつかられた⛄は同じ方向に進みます。<br>
+（＊他の⛄にぶつかられた⛄は動きません）<br>
+すべての🎁の上を「通過」し、袋の上に「停止」するとクリアです。<br>
+</div>
+
+<script>
+const TILE_ASSETS = {
+  wall:    { src: "img/wall.png",    fallback: "🌲" },
+  bag:     { src: "img/bag.png",     fallback: "🎒" },
+  tree:    { src: "img/tree.png",    fallback: "🎄" },
+  player:  { src: "img/player.png",  fallback: "🎅" },
+  snowman: { src: "img/snowman.png", fallback: "⛄" },
+  present: { src: "img/present.png", fallback: "🎁" }
+};
+
+const SOUND_CONFIG = {
+  bgm:      { src: "audio/bgm.mp3",      loop: true,  volume: 1.0 },
+  move:     { src: "audio/move.mp3",     loop: false, volume: 0.20 },
+  present:  { src: "audio/present.mp3",  loop: false, volume: 0.50, overlap: true },
+  clear:    { src: "audio/clear.mp3",    loop: false, volume: 0.60, maxSec: 5.5 },
+  allclear: { src: "audio/allclear.mp3", loop: false, volume: 0.85, maxSec: 10.0 }
+};
+
+const audioEls = {};
+let audioUnlocked = false;
+let isMuted = false;
+let bgmPlaying = false;
+let jingleStopTimer = null;
+let seTimers = [];
+
+function initAudio() {
+  Object.keys(SOUND_CONFIG).forEach(key => {
+    const conf = SOUND_CONFIG[key];
+    const a = new Audio(conf.src);
+    a.loop = conf.loop;
+    a.volume = conf.volume;
+    audioEls[key] = a;
+  });
+}
+
+function unlockAndStartBGM() {
+  audioUnlocked = true;
+  if (!bgmPlaying && !cleared) startBGM();
+}
+
+function startBGM() {
+  if (isMuted || bgmPlaying || !audioEls.bgm) return;
+  bgmPlaying = true;
+  audioEls.bgm.play().catch(() => {});
+}
+
+function stopBGM() {
+  bgmPlaying = false;
+  if (audioEls.bgm) {
+    audioEls.bgm.pause();
+    audioEls.bgm.currentTime = 0;
+  }
+}
+
+function stopJingles() {
+  if (jingleStopTimer) {
+    clearTimeout(jingleStopTimer);
+    jingleStopTimer = null;
+  }
+  ["clear", "allclear"].forEach(k => {
+    if (audioEls[k]) {
+      audioEls[k].pause();
+      audioEls[k].currentTime = 0;
+    }
+  });
+}
+
+function clearSETimers() {
+  seTimers.forEach(id => clearTimeout(id));
+  seTimers = [];
+}
+
+function playSE(key) {
+  if (isMuted || !audioEls[key]) return;
+  const conf = SOUND_CONFIG[key];
+
+  if (conf.overlap) {
+    const a = audioEls[key].cloneNode();
+    a.volume = conf.volume;
+    a.play().catch(err => {
+      if (err && err.name === "AbortError") return;
+    });
+    return;
+  }
+
+  const isJingle = (key === "clear" || key === "allclear");
+  if (isJingle) stopJingles();
+
+  const a = audioEls[key];
+  a.currentTime = 0;
+  const maxSec = conf.maxSec;
+  if (isJingle && maxSec) {
+    jingleStopTimer = setTimeout(() => {
+      a.pause();
+      a.currentTime = 0;
+    }, maxSec * 1000);
+  }
+  a.play().catch(err => {
+    if (err && err.name === "AbortError") return;
+  });
+}
+
+function scheduleSE(key, delayMs) {
+  if (isMuted || !audioEls[key]) return;
+  if (delayMs <= 0) {
+    playSE(key);
+    return;
+  }
+  const id = setTimeout(() => {
+    seTimers = seTimers.filter(t => t !== id);
+    playSE(key);
+  }, delayMs);
+  seTimers.push(id);
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  document.getElementById("muteBtn").textContent = isMuted ? "🔇 音: OFF" : "🔊 音: ON";
+  if (isMuted) {
+    stopBGM();
+    stopJingles();
+    clearSETimers();
+  } else if (audioUnlocked && !cleared) {
+    startBGM();
+  }
+}
+
+initAudio();
+
+// 全10ステージ
+const STAGES = [
+  {
+    map: [
+      "######",
+      "#S..P#",
+      "#..#.#",
+      "#P.TP#",
+      "#...##",
+      "######"
+    ]
+  },
+  {
+    map: [
+      "######",
+      "#S.P##",
+      "#....#",
+      "#..T.#",
+      "#.M.##",
+      "######"
+    ]
+  },
+  {
+    map: [
+      "#######",
+      "#S.#.##",
+      "#.M.#.#",
+      "##.T..#",
+      "#.....#",
+      "#P..#.#",
+      "#######"
+    ]
+  },
+  {
+    map: [
+      "#######",
+      "#S...P#",
+      "#.M...#",
+      "##....#",
+      "#...T.#",
+      "#.#P.##",
+      "#######"
+    ]
+  },
+  {
+    map: [
+      "#########",
+      "#S.#...##",
+      "#.M.....#",
+      "#.......#",
+      "#...T.M.#",
+      "#.#....##",
+      "#P......#",
+      "#...P...#",
+      "#########"
+    ]
+  },
+  {
+    map: [
+      "########",
+      "#S.....#",
+      "#..P...#",
+      "#....P.#",
+      "#...MT.#",
+      "#....#.#",
+      "##.##..#",
+      "########"
+    ]
+  },
+  {
+    map: [
+      "#########",
+      "#S..#...#",
+      "#..MP#..#",
+      "#....M..#",
+      "##.#....#",
+      "#....P..#",
+      "#.......#",
+      "#....T..#",
+      "#########"
+    ]
+  },
+  {
+    map: [
+      "#########",
+      "#S.#...##",
+      "#..#..M.#",
+      "#.......#",
+      "#...T...#",
+      "#P......#",
+      "#..M.#..#",
+      "#.#.P#..#",
+      "#########"
+    ]
+  },
+  {
+    map: [
+      "###########",
+      "#S....#..##",
+      "#...#...M.#",
+      "#.........#",
+      "#.......###",
+      "#....T....#",
+      "#.P.......#",
+      "#.M..M#...#",
+      "##.#...P..#",
+      "#.....#..##",
+      "###########"
+    ]
+  },
+  {
+    map: [
+      "###########",
+      "#S.#...##.#",
+      "#.M.......#",
+      "#.........#",
+      "#.......#.#",
+      "#...T.M...#",
+      "#.#....#..#",
+      "#.........#",
+      "#P........#",
+      "#....P....#",
+      "###########"
+    ]
+  },
+  {
+    map: [
+      "###########",
+      "#S...#....#",
+      "#...M.....#",
+      "#.........#",
+      "#.......M.#",
+      "#...#T...##",
+      "#.........#",
+      "#.........#",
+      "#P.......P#",
+      "#.....#...#",
+      "###########"
+    ]
+  },
+  {
+    map: [
+      "###########",
+      "#..#...P###",
+      "#P...#..###",
+      "#..#...M..#",
+      "#S........#",
+      "#.......M.#",
+      "#.M..T....#",
+      "#.........#",
+      "#.....#...#",
+      "###.#..P.##",
+      "###########"
+    ]
+  }
+];
+
+let currentStage = 0;
+let rows = 0, cols = 0;
+let grid = [];
+let startPos = { x: 0, y: 0 };
+let treePos = { x: 0, y: 0 };
+
+let player = { x: 0, y: 0 };
+let snowmen = [];
+let presents = [];
+let playerEl = null;
+const assetCache = {};
+
+let history = [];
+let cleared = false;
+let canAdvance = false;
+let clearTimer = null;
+let isAnimating = false;
+
+function applyTileGraphic(el, type) {
+  const asset = TILE_ASSETS[type];
+  if (assetCache[type] === "fallback") {
+    el.textContent = asset.fallback;
+    return;
+  }
+  const img = document.createElement("img");
+  img.src = asset.src;
+  img.alt = asset.fallback;
+  img.onload = () => { assetCache[type] = "img"; };
+  img.onerror = () => {
+    assetCache[type] = "fallback";
+    img.remove();
+    el.textContent = asset.fallback;
+  };
+  el.appendChild(img);
+}
+
+function createEntity(cls) {
+  const el = document.createElement("div");
+  el.className = `entity ${cls}`;
+  applyTileGraphic(el, cls);
+  return el;
+}
+
+function hideClearOverlay() {
+  if (clearTimer) {
+    clearTimeout(clearTimer);
+    clearTimer = null;
+  }
+  canAdvance = false;
+  const co = document.getElementById("clearOverlay");
+  co.classList.remove("show", "clickable", "allclear");
+  document.getElementById("clearNext").classList.remove("show");
+}
+
+function loadStage(idx) {
+  stopJingles();
+  clearSETimers(); 
+  hideClearOverlay();
+  currentStage = idx;
+
+  const st = STAGES[idx];
+  const map = st.map;
+  rows = map.length;
+  cols = map[0].length;
+
+  const root = document.documentElement;
+  root.style.setProperty("--cols", cols);
+  root.style.setProperty("--rows", rows);
+
+  document.getElementById("stageInfo").textContent = `${idx + 1} / ${STAGES.length}`;
+
+  const wrap = document.getElementById("stageWrap");
+  const bgGrid = document.getElementById("bgGrid");
+  bgGrid.innerHTML = "";
+  wrap.querySelectorAll(".entity").forEach(el => el.remove());
+
+  grid = [];
+  snowmen = [];
+  presents = [];
+  history = [];
+  cleared = false;
+  isAnimating = false;
+
+  for (let y = 0; y < rows; y++) {
+    const row = [];
+    for (let x = 0; x < cols; x++) {
+      const ch = map[y][x];
+      const cell = document.createElement("div");
+      cell.className = "bg-cell";
+
+      if (ch === '#') {
+        row.push('#');
+        cell.classList.add("wall");
+        applyTileGraphic(cell, "wall");
+      } else {
+        row.push('.');
+        if (ch === 'S') {
+          startPos = { x, y };
+          player = { x, y };
+        } else if (ch === 'T') {
+          treePos = { x, y };
+          applyTileGraphic(cell, "tree");
+        } else if (ch === 'M') {
+          const el = createEntity("snowman");
+          snowmen.push({ x, y, el });
+          wrap.appendChild(el);
+        } else if (ch === 'P') {
+          const el = createEntity("present");
+          presents.push({ x, y, collected: false, el });
+          wrap.appendChild(el);
+        }
+      }
+      bgGrid.appendChild(cell);
+    }
+    grid.push(row);
+  }
+
+  playerEl = createEntity("player");
+  wrap.appendChild(playerEl);
+
+  updatePositions(0, -1, 0);
+  if (audioUnlocked) startBGM(); 
+}
+
+function resetStage() {
+  loadStage(currentStage);
+}
+
+function nextStage() {
+  if (currentStage + 1 < STAGES.length) {
+    loadStage(currentStage + 1);
+  } else {
+    loadStage(0);
+  }
+}
+
+function onOverlayClick() {
+  if (cleared && canAdvance) {
+    nextStage();
+  }
+}
+
+function isWall(x, y) {
+  return y < 0 || y >= rows || x < 0 || x >= cols || grid[y][x] === '#';
+}
+
+function findSnowman(x, y) {
+  return snowmen.findIndex(s => s.x === x && s.y === y);
+}
+
+function cloneState() {
+  return {
+    player: { ...player },
+    snowmen: snowmen.map(s => ({ x: s.x, y: s.y })),
+    presents: presents.map(p => p.collected),
+    cleared
+  };
+}
+
+function calcPassDelayMs(step, totalSteps, durationSec) {
+  if (totalSteps <= 0 || durationSec <= 0) return 0;
+  const progress = Math.min(Math.max(step / totalSteps, 0), 1);
+  // y(u) = 1 - (1 - u)^3 = progress を u について解く
+  const u = 1 - Math.cbrt(1 - progress);
+  const oneMinusU = 1 - u;
+  const t =
+    3 * oneMinusU * oneMinusU * u * 0.22 +
+    3 * oneMinusU * u * u * 0.36 +
+    u * u * u;
+  return Math.round(t * durationSec * 1000);
+}
+
+function move(dx, dy) {
+  if (cleared || isAnimating) return;
+  const snapshot = cloneState();
+
+  let nx = player.x;
+  let ny = player.y;
+  let hitIdx = -1;
+  let step = 0;
+  const newlyCollected = [];
+
+  while (true) {
+    const tx = nx + dx;
+    const ty = ny + dy;
+    if (isWall(tx, ty)) break;
+    const sm = findSnowman(tx, ty);
+    if (sm !== -1) { hitIdx = sm; break; }
+    nx = tx;
+    ny = ty;
+    step++;
+    presents.forEach((p, i) => {
+      if (!p.collected && p.x === nx && p.y === ny) {
+        newlyCollected.push({ index: i, step });
+      }
+    });
+  }
+
+  let sDist = 0;
+  let movedSnowman = false;
+  if (hitIdx !== -1) {
+    let sx = snowmen[hitIdx].x;
+    let sy = snowmen[hitIdx].y;
+    while (true) {
+      const tx = sx + dx;
+      const ty = sy + dy;
+      if (isWall(tx, ty) || findSnowman(tx, ty) !== -1) break;
+      sx = tx;
+      sy = ty;
+      sDist++;
+      movedSnowman = true;
+    }
+    snowmen[hitIdx].x = sx;
+    snowmen[hitIdx].y = sy;
+  }
+
+  const pDist = Math.abs(nx - player.x) + Math.abs(ny - player.y);
+  if (pDist === 0 && !movedSnowman) return;
+  unlockAndStartBGM();
+  playSE("move");
+  history.push(snapshot);
+  player = { x: nx, y: ny };
+  newlyCollected.forEach(item => presents[item.index].collected = true);
+
+  const pDur = pDist > 0 ? Math.min(0.08 + pDist * 0.035, 0.28) : 0;
+  const sDur = sDist > 0 ? Math.min(0.18 + sDist * 0.08, 0.65) : 0;
+
+  // 各プレゼントを通過する瞬間に効果音を予約
+  newlyCollected.forEach(item => {
+    const delayMs = calcPassDelayMs(item.step, pDist, pDur);
+    scheduleSE("present", delayMs);
+  });
+
+  updatePositions(pDur, hitIdx, sDur);
+
+  const totalWait = (pDur * 0.75 + sDur) * 1000;
+  if (totalWait > 20) {
+    isAnimating = true;
+    setTimeout(() => {
+      isAnimating = false;
+      checkClear();
+    }, Math.max(totalWait, pDur * 1000));
+  } else {
+    checkClear();
+  }
+}
+
+function checkClear() {
+  const allCollected = presents.every(p => p.collected);
+  if (allCollected && player.x === treePos.x && player.y === treePos.y) {
+    cleared = true;
+    const isLast = (currentStage + 1 >= STAGES.length);
+
+    stopBGM();
+    playSE(isLast ? "allclear" : "clear");
+    const overlay = document.getElementById("clearOverlay");
+
+    if (isLast) {
+      overlay.classList.add("allclear");
+      document.getElementById("clearTitle").textContent = "🏆 CONGRATULATIONS! 🎉";
+      document.getElementById("clearSub").innerHTML =
+        `🎊 全${STAGES.length}ステージ完全制覇おめでとうございます！ 🎊<br>` +
+        `すべての氷の迷宮を攻略しました！`;
+      document.getElementById("clearNext").textContent = "最初に戻る（キーを押す）";
+    } else {
+      document.getElementById("clearTitle").textContent = "🎉 クリア！ 🎉";
+      document.getElementById("clearSub").textContent = `Stage ${currentStage + 1} / ${STAGES.length}`;
+      document.getElementById("clearNext").textContent = "次に進む（キーを押す）";
+    }
+
+    overlay.classList.add("show");
+
+    clearTimer = setTimeout(() => {
+      document.getElementById("clearNext").classList.add("show");
+      overlay.classList.add("clickable");
+      canAdvance = true;
+    }, isLast ? 2200 : 800);
+  }
+}
+
+function undo() {
+  if (history.length === 0 || isAnimating || cleared) return;
+  const prev = history.pop();
+  player = prev.player;
+  prev.snowmen.forEach((pos, i) => {
+    snowmen[i].x = pos.x;
+    snowmen[i].y = pos.y;
+  });
+  prev.presents.forEach((col, i) => presents[i].collected = col);
+  cleared = prev.cleared;
+  updatePositions(0.12, -1, 0.12);
+}
+
+function updatePositions(pDur, hitIdx, sDur) {
+  playerEl.style.transitionDelay = "0s";
+  playerEl.style.transitionDuration = `${pDur}s`;
+  playerEl.style.transform = `translate(${player.x * 100}%, ${player.y * 100}%)`;
+
+  snowmen.forEach((s, i) => {
+    if (i === hitIdx && sDur > 0) {
+      s.el.style.transitionDelay = `${pDur * 0.75}s`;
+      s.el.style.transitionDuration = `${sDur}s`;
+    } else {
+      s.el.style.transitionDelay = "0s";
+      s.el.style.transitionDuration = `${pDur}s`;
+    }
+    s.el.style.transform = `translate(${s.x * 100}%, ${s.y * 100}%)`;
+  });
+
+  presents.forEach(p => {
+    p.el.style.transitionDelay = `${pDur * 0.4}s`;
+    if (p.collected) {
+      p.el.style.opacity = "0";
+      p.el.style.transform = `translate(${p.x * 100}%, ${p.y * 100}%) scale(0.3)`;
+    } else {
+      p.el.style.opacity = "1";
+      p.el.style.transform = `translate(${p.x * 100}%, ${p.y * 100}%) scale(1)`;
+    }
+  });
+
+  const got = presents.filter(p => p.collected).length;
+  document.getElementById("presents").textContent = `${got} / ${presents.length}`;
+}
+
+window.addEventListener("keydown", e => {
+  if (cleared) {
+    if (e.repeat || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+    if (canAdvance) {
+      e.preventDefault();
+      nextStage();
+    }
+    return;
+  }
+
+  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); move(0, -1); }
+  if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); move(0, 1); }
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); move(-1, 0); }
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); move(1, 0); }
+  if (e.key === "z" || e.key === "Z") undo();
+  if (e.key === "r" || e.key === "R") resetStage();
+});
+
+loadStage(0);
+</script>
+</body>
+</html>
