@@ -420,7 +420,7 @@ const STAGES = [
     map: [
       "#######",
       "#S.#.##",
-      "#.M.#.#",
+      "#.M.C.#",
       "##.T..#",
       "#.....#",
       "#P..#.#",
@@ -652,7 +652,7 @@ function loadStage(idx) {
           player = { x, y };
         } else if (ch === 'T') {
           treePos = { x, y };
-          applyTileGraphic(cell, "tree");
+          applyTileGraphic(cell, "bag");
         } else if (ch === 'M') {
           const el = createEntity("snowman");
           snowmen.push({ x, y, el });
