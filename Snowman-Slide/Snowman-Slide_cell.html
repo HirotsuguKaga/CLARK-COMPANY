@@ -291,7 +291,27 @@ h1 {
     font-size: 0.82rem;
     background: #2b4162;
   }
-
+  .stage-nav {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: -10px;
+  }
+  .stage-nav button {
+    padding: 7px 16px;
+    font-size: 0.82rem;
+    background: #2b4162;
+    min-width: 108px;
+  }
+  button:disabled {
+    background: #334155;
+    color: #94a3b8;
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  button:disabled:active {
+    background: #334155;
+  }
   .rules {
     max-width: 440px;
     margin: 0 auto;
@@ -351,6 +371,10 @@ h1 {
       <button onclick="undo()">1手戻す (Z)</button>
       <button onclick="resetStage()">やり直す (R)</button>
       <button id="muteBtn" onclick="toggleMute()">🔊 音: ON</button>
+    </div>
+    <div class="stage-nav">
+      <button id="prevStageBtn" onclick="goPrevStage()" aria-label="前のステージへ戻る">◀ 戻る</button>
+      <button id="nextStageBtn" onclick="goNextStage()" aria-label="次のステージへ進む">進む ▶</button>
     </div>
   </div>
 </div>
@@ -977,6 +1001,81 @@ let canAdvance = false;
 let clearTimer = null;
 let isAnimating = false;
 let animTimer = null; 
+const STORAGE_KEY = "snowman_slide_cleared_stages_v1";
+let clearedStages = loadClearedStages();
+const LAST_STAGE_KEY = "snowman_slide_last_stage_v1";
+
+function loadLastStage() {
+  try {
+    const raw = localStorage.getItem(LAST_STAGE_KEY);
+    if (raw === null) return 0;
+    const idx = Number.parseInt(raw, 10);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= STAGES.length) return 0;
+    return idx;
+  } catch {
+    return 0;
+  }
+}
+
+function saveLastStage(idx) {
+  try {
+    localStorage.setItem(LAST_STAGE_KEY, String(idx));
+  } catch {
+    // ストレージが無効な環境では保存をスキップ
+  }
+}
+function loadClearedStages() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return new Set();
+    return new Set(arr.filter(n => Number.isInteger(n) && n >= 0));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveClearedStages() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...clearedStages]));
+  } catch {
+    // ストレージが無効な環境では保存をスキップ
+  }
+}
+
+function markStageCleared(idx) {
+  if (!clearedStages.has(idx)) {
+    clearedStages.add(idx);
+    saveClearedStages();
+  }
+}
+
+function canGoPrevStage() {
+  return currentStage > 0;
+}
+
+function canGoNextStage() {
+  return currentStage + 1 < STAGES.length &&
+    (clearedStages.has(currentStage) || clearedStages.has(currentStage + 1));
+}
+
+function updateStageNavButtons() {
+  const prevBtn = document.getElementById("prevStageBtn");
+  const nextBtn = document.getElementById("nextStageBtn");
+  if (prevBtn) prevBtn.disabled = !canGoPrevStage();
+  if (nextBtn) nextBtn.disabled = !canGoNextStage();
+}
+
+function goPrevStage() {
+  if (!canGoPrevStage()) return;
+  loadStage(currentStage - 1);
+}
+
+function goNextStage() {
+  if (!canGoNextStage()) return;
+  loadStage(currentStage + 1);
+}
 
 function updateBoardSize() {
   const root = document.documentElement;
@@ -1056,6 +1155,7 @@ function loadStage(idx) {
   }
   hideClearOverlay();
   currentStage = idx;
+  saveLastStage(idx); 
 
   const st = STAGES[idx];
   const map = st.map;
@@ -1123,6 +1223,7 @@ function loadStage(idx) {
 
   updateBoardSize();
   updatePositions(0, -1, 0);
+  updateStageNavButtons();
   if (audioUnlocked) startBGM();
 }
 
@@ -1253,6 +1354,8 @@ function checkClear() {
   const allCollected = presents.every(p => p.collected);
   if (allCollected && player.x === treePos.x && player.y === treePos.y) {
     cleared = true;
+    markStageCleared(currentStage);
+    updateStageNavButtons();
     const isLast = (currentStage + 1 >= STAGES.length);
 
     stopBGM();
@@ -1349,7 +1452,7 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", updateBoardSize);
 }
 
-loadStage(0);
+loadStage(loadLastStage());
 </script>
 </body>
 </html>
