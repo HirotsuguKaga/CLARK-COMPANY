@@ -40,7 +40,7 @@
     flex-direction: column;
     align-items: center;
     padding:
-      calc(12px + env(safe-area-inset-top))
+      calc(4px + env(safe-area-inset-top))
       12px
       6px;
     gap: 6px;
@@ -53,7 +53,7 @@
   }
 h1 {
     font-size: 1.15rem;
-    margin: 0 0 2px;
+    margin: 0;
     line-height: 1.0;
   }
   .status-bar {
@@ -63,7 +63,7 @@ h1 {
     gap: 20px;
     font-size: 0.95rem;
     font-weight: bold;
-    line-height: 1.15;
+    line-height: 1.0;
   }
   .status-item {
     display: flex;
@@ -227,7 +227,7 @@ h1 {
     align-items: center;
     flex-shrink: 0;
     width: 100%;
-    gap: 8px;
+    gap: 20px;
   }
 .controls {
     display: grid;
@@ -500,6 +500,7 @@ function toggleMute() {
 initAudio();
 
 const STAGES = [
+
   {
     map: [
       "######",
@@ -553,9 +554,10 @@ const STAGES = [
   },
   {
     map: [
+      "######",
       "#S...#",
       "#....#",
-      "#.T#.#",
+      "#.TM.#",
       "#M...#",
       "#P...#",
       "######"
@@ -719,6 +721,17 @@ const STAGES = [
       "......P",
       ".....MC",
       "##...T#"
+    ]
+  },
+  {
+    map: [
+      "P.S.P.T",
+      "##.####",
+      ".......",
+      "P....M.",
+      "M....MM",
+      "....M..",
+      "....P.."
     ]
   },
   {
@@ -887,6 +900,19 @@ const STAGES = [
       "#..M...*#",
       "#C....#.#",
       "#C...P..#",
+      "#########"
+    ]
+  },
+  {
+    map: [
+      "#########",
+      "#S.M...##",
+      "#.P.CP###",
+      "#...P..*#",
+      "#C..TM..#",
+      "#.....M.#",
+      "#P..P*.P#",
+      "#*#.....#",
       "#########"
     ]
   },
